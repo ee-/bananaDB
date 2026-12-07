@@ -60,6 +60,13 @@
   "keywords": [
     "database",
     "in-memory",
+    "reactive",
+    "live-query",
+    "top-k",
+    "leaderboard",
+    "zero-dependency",
+    "tiny",
+    "local-first",
     "typescript",
     "esm",
     "offline",

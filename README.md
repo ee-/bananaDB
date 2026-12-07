@@ -4,8 +4,9 @@
   <img alt="bananaDB" src="https://raw.githubusercontent.com/ee-/bananaDB/main/docs/assets/logo-light.svg" width="210" height="44" />
 </picture>
 
-**A tiny, reactive database for JavaScript.**
-More than a `Map`. Less than a database engine.
+**bananaDB** is a 5.4 KiB, zero-dependency JavaScript database with live queries, atomic multi-collection batches, boundary copies, and optional IndexedDB persistence. A live top-50 query over 100,000 rows takes 0.073 ms per update.
+
+Each `createDb()` returns an isolated, disposable in-memory store: synchronous, no global state, no `eval`, no Node built-ins. Runs in browsers (including MV3 extensions and webviews) and Node.js 20+.
 
 [![npm](https://img.shields.io/npm/v/@ee-/bananadb?color=f5d90a&labelColor=222)](https://www.npmjs.com/package/@ee-/bananadb)
 [![gzip size](https://img.shields.io/badge/gzip-5.4%20KiB-f5d90a?labelColor=222)](https://github.com/ee-/bananaDB/blob/main/bench/TOP50.md)
@@ -27,42 +28,71 @@ players.where({}).orderBy("score", "desc").limit(3).subscribe(console.log);
 
 players.insert({ id: "ada", score: 120 });
 players.insert({ id: "grace", score: 150 });
-players.update("ada", { score: 300 }); // ada jumps to first, your listener hears it
+players.update("ada", { score: 300 }); // ada jumps to first; listener receives the new top 3
 ```
 
-The listener runs once with the current result, then again whenever the top three actually change. No polling, no manual refresh.
-
-## Why bananaDB
-
-A `Map` is fine until you need sorting, filtering, and a UI that stays in sync. A full database is overkill for data that lives in one tab or one process. bananaDB sits in between:
-
-- **Live queries.** Subscribe to any query. Sorted, limited queries update incrementally instead of rescanning every row.
-- **Safe writes.** Group writes across collections with `db.batch`: all of them land, or none do. Records go in and come out as copies, so nothing outside can mutate your data by accident.
-- **Small and portable.** 5.4 KiB gzipped, zero dependencies, typed. Runs in browsers and Node.js 20+, with no `eval` or Node built-ins.
-
-```ts
-type Item = { id: string; qty: number };
-
-db.batch((tx) => {
-  tx.collection<Item>("cart").insert({ id: "sku-1", qty: 1 });
-  tx.collection<Item>("stock").update("sku-1", { qty: 4 });
-}); // if anything throws, neither write happens
-```
+The listener runs synchronously with the current result, then only when the top three change. Writes across collections are atomic via `db.batch`: if anything throws, nothing lands.
 
 ## Fast where it counts
 
-Keeping a top-50 query live over 100,000 rows, one update at a time:
+Keeping a top-50 query live over 100,000 rows, one update at a time (Node, Apple M5 Max, 5 fresh processes):
 
 | | Median update |
 | --- | ---: |
 | **bananaDB, incremental** | **0.073 ms** |
 | Re-running the full query | 18.8 ms |
 
-That is about 250× less work per update. Both rows are bananaDB on the same workload: this compares the incremental path with its own full re-execution, not with other libraries. Methodology and raw data: [bench/TOP50.md](https://github.com/ee-/bananaDB/blob/main/bench/TOP50.md). Reproduce with `npm run bench:top50`.
+About 250× less work per update. Both rows measure bananaDB on the same workload, comparing the incremental path against full re-execution. Methodology and raw data: [bench/TOP50.md](https://github.com/ee-/bananaDB/blob/main/bench/TOP50.md). Reproduce with `npm run bench:top50`.
+
+## Use with React
+
+```ts
+// Define once (or memoize) so the subscription stays stable across renders
+const top3Query = players.where({}).orderBy("score", "desc").limit(3);
+
+function Leaderboard() {
+  const top3 = useLiveQuery(top3Query);
+  return top3.map((p) => `${p.id}: ${p.score}`).join(", ");
+}
+```
+
+The hook is a thin `useSyncExternalStore` wrapper over `query.exec()` and `query.subscribe()`:
+
+<details>
+<summary>Show the hook</summary>
+
+```ts
+import { useMemo, useSyncExternalStore } from "react";
+import type { Query } from "@ee-/bananadb";
+
+function useLiveQuery<T>(query: Query<T>): T[] {
+  const store = useMemo(() => {
+    let snapshot = query.exec();
+    return {
+      getSnapshot: () => snapshot,
+      subscribe: (onChange: () => void) => {
+        let initial = true;
+        return query.subscribe((rows) => {
+          snapshot = rows;
+          if (initial) {
+            initial = false;
+            return;
+          }
+          onChange();
+        });
+      },
+    };
+  }, [query]);
+
+  return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+}
+```
+
+</details>
 
 ## Keep data across restarts
 
-`@ee-/bananadb/offline` adds IndexedDB persistence with strict durability, a single-writer lock, and checksummed backups you can export as JSON. It currently supports desktop Chromium over HTTPS or localhost.
+`@ee-/bananadb/offline` adds IndexedDB persistence with strict durability, a single-writer Web Lock (a second tab receives `busy`), and SHA-256 checksummed JSON backups. Desktop Chromium over HTTPS or localhost only; offline queries use full re-execution, not the incremental top-K path.
 
 ```ts
 import { createOfflineDb } from "@ee-/bananadb/offline";
@@ -75,9 +105,11 @@ await db.batch((tx) => {
 
 See [offline mode](https://github.com/ee-/bananaDB/blob/main/docs/offline.md) and [browser support](docs/SUPPORT.md).
 
-## When to use it
+## Where it fits
 
-Good for local app state, live dashboards, caches, and offline-first tools. Records are flat: strings, numbers, booleans, and `null`. If you need SQL, joins, nested documents, or server sync, reach for something bigger.
+Games and simulations, Office.js add-ins, MV3 browser extensions, high-frequency live dashboards, and local-first single-user tools.
+
+Records are flat objects of strings, finite numbers, booleans, and `null`. If you need SQL, joins, nested documents, multi-tab writes, or server sync, reach for a heavier engine.
 
 ## Go deeper
 
