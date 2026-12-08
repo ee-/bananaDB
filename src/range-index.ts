@@ -105,7 +105,7 @@ export class RangeIndex {
   /** Returns how many rows carry the field, building the index if needed. */
   entryCount(rows: RowMap): number {
     this.ensureBuilt(rows);
-    return this.#entries.length;
+    return this.#keys.length;
   }
 
   #build(rows: RowMap): void {
