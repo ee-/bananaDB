@@ -13,6 +13,7 @@ import type {
   Query,
   Range,
   Row,
+  Scalar,
   Transaction,
   TransactionCollection,
 } from "./types.js";
@@ -272,6 +273,12 @@ class TransactionQuery<T extends CollectionRecord<T>> implements Query<T> {
   limit(n: number): Query<T> {
     return this.#guard(
       () => new TransactionQuery(this.#transaction, this.#query.limit(n)),
+    );
+  }
+
+  after(value: Scalar, key: Key): Query<T> {
+    return this.#guard(
+      () => new TransactionQuery(this.#transaction, this.#query.after(value, key)),
     );
   }
 

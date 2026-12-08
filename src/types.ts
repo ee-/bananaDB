@@ -20,6 +20,7 @@ export interface Query<T> {
   range<K extends keyof T>(field: K, bounds: Range<Exclude<T[K], undefined>>): Query<T>;
   orderBy(field: keyof T, direction: "asc" | "desc"): Query<T>;
   limit(n: number): Query<T>;
+  after(value: Scalar, key: Key): Query<T>;
   exec(): T[];
   count(): number;
   exists(): boolean;

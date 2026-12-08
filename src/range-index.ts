@@ -167,7 +167,6 @@ export class RangeIndex {
     lower: RangeBound | undefined,
     upper: RangeBound | undefined,
   ): IterableIterator<number> {
-    const values = this.#values;
     const start = lower === undefined ? 0 : this.#lowerBound(lower);
     const end = upper === undefined ? this.#keys.length : this.#upperBound(upper);
     if (start >= end) return;
@@ -177,6 +176,48 @@ export class RangeIndex {
       }
       return;
     }
+    yield* this.#descending(start, end);
+  }
+
+  /**
+   * Lazily walks positions in query order after the `(cursorValue, cursorKey)`
+   * row, within both bounds. Ascending keeps values above the cursor value, or
+   * an equal value with a greater key. Descending keeps values below the cursor
+   * value, or an equal value with a greater key; ties stay key ascending.
+   */
+  *iterateFrom(
+    direction: "asc" | "desc",
+    cursorValue: Scalar,
+    cursorKey: Key,
+    lower: RangeBound | undefined,
+    upper: RangeBound | undefined,
+  ): IterableIterator<number> {
+    const start = lower === undefined ? 0 : this.#lowerBound(lower);
+    const end = upper === undefined ? this.#keys.length : this.#upperBound(upper);
+    if (start >= end) return;
+    const after = this.#cursorBound(cursorValue, cursorKey);
+    if (direction === "asc") {
+      for (let position = Math.max(start, after); position < end; position += 1) {
+        yield position;
+      }
+      return;
+    }
+    // Descending: rows of the cursor's value group after its key come first,
+    // then every lower-value group in descending order.
+    const groupStart = this.#lowerBound({ value: cursorValue, inclusive: true });
+    const groupEnd = Math.min(
+      end,
+      this.#upperBound({ value: cursorValue, inclusive: true }),
+    );
+    for (let position = Math.max(start, after); position < groupEnd; position += 1) {
+      yield position;
+    }
+    yield* this.#descending(start, Math.min(end, groupStart));
+  }
+
+  /** Yields `[start, end)` in descending query order, ties key ascending. */
+  *#descending(start: number, end: number): IterableIterator<number> {
+    const values = this.#values;
     let position = end;
     while (position > start) {
       const value = values[position - 1]!;
@@ -225,6 +266,22 @@ export class RangeIndex {
       const order = compareScalars(values[middle]!, bound.value);
       if (order > 0 || (order === 0 && !bound.inclusive)) high = middle;
       else low = middle + 1;
+    }
+    return low;
+  }
+
+  /** First position whose `(value, key)` sorts strictly after the cursor row. */
+  #cursorBound(value: Scalar, key: Key): number {
+    const keys = this.#keys;
+    const values = this.#values;
+    let low = 0;
+    let high = keys.length;
+    while (low < high) {
+      const middle = (low + high) >>> 1;
+      const primary = compareScalars(values[middle]!, value);
+      const order = primary !== 0 ? primary : compareKeys(keys[middle]!, key);
+      if (order <= 0) low = middle + 1;
+      else high = middle;
     }
     return low;
   }

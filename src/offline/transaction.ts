@@ -1,6 +1,6 @@
 import { applyPatch, rowsEqual } from "../internal.js";
 import { QueryImpl } from "../query.js";
-import type { CollectionRecord, Key, Query, Range, Row } from "../types.js";
+import type { CollectionRecord, Key, Query, Range, Row, Scalar } from "../types.js";
 import {
   copyRecord,
   duplicateKeyError,
@@ -453,6 +453,12 @@ class TransactionQuery<T extends CollectionRecord<T>> implements Query<T> {
   limit(n: number): Query<T> {
     return this.#guard(
       () => new TransactionQuery(this.#transaction, this.#query.limit(n)),
+    );
+  }
+
+  after(value: Scalar, key: Key): Query<T> {
+    return this.#guard(
+      () => new TransactionQuery(this.#transaction, this.#query.after(value, key)),
     );
   }
 
