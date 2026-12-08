@@ -110,7 +110,7 @@ function fakeRound(
 }
 
 const sizes = {
-  core: { implementation: "koi", minifiedBytes: 1, gzipBytes: 1_000 },
+  core: { implementation: "bananadb", minifiedBytes: 1, gzipBytes: 1_000 },
   optional: [],
 };
 
@@ -217,7 +217,7 @@ test("browser rounds reject mixed versions and keep a uniform version", () => {
 test("summary keeps raw rounds and flags the core budget", () => {
   const rounds = [fakeRound(1), fakeRound(2)];
   const summary = summarizeRelease("node", rounds, {
-    core: { implementation: "koi", minifiedBytes: 1, gzipBytes: CORE_GZIP_BUDGET_BYTES + 1 },
+    core: { implementation: "bananadb", minifiedBytes: 1, gzipBytes: CORE_GZIP_BUDGET_BYTES + 1 },
     optional: [],
   });
   assert.equal(summary.rounds, 2);

@@ -14,6 +14,7 @@ import {
 } from "./shared.js";
 import { createBananaAdapter } from "./adapters/bananadb.js";
 import { createNativeMapAdapter } from "./adapters/native-map.js";
+import { createNativeMapSortedAdapter } from "./adapters/native-map-sorted.js";
 import { createTinyBaseAdapter } from "./adapters/tinybase.js";
 import { createLokiAdapter } from "./adapters/lokijs.js";
 import { createRxDbAdapter } from "./adapters/rxdb.js";
@@ -24,6 +25,8 @@ function createAdapter(name: string): CompareAdapter {
       return createBananaAdapter();
     case "native-map":
       return createNativeMapAdapter();
+    case "native-map-sorted":
+      return createNativeMapSortedAdapter();
     case "tinybase":
       return createTinyBaseAdapter();
     case "lokijs":

@@ -33,7 +33,7 @@ async function runBrowser(
     page.on("pageerror", (error) => pageErrors.push(String(error)));
     await page.goto(url, { waitUntil: "load", timeout: 600_000 });
     const result = await page.evaluate(() => {
-      const run = window.__koiBench;
+      const run = window.__bananaBench;
       if (run === undefined) throw new Error("Benchmark entry did not initialize");
       return run() as BenchSuiteResult;
     });

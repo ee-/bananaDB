@@ -1,4 +1,4 @@
-import { compareField, compareKeys, hasField } from "./order.js";
+import { compareField, compareKeys, compareScalars, hasField } from "./order.js";
 import { rowMatches } from "./predicate.js";
 import {
   isRangeIndexEnabled,
@@ -9,14 +9,19 @@ import {
 } from "./range-index.js";
 import type { QuerySubscriptionHost } from "./subscription.js";
 import { TopKSubscription } from "./top-k.js";
-import type { Key, Query, Range, Row, Scalar } from "./types.js";
-import { copyRecord, snapshotConditions } from "./validate.js";
+import type { Key, Query, Range, Row, Scalar, SubscriptionInspection } from "./types.js";
+import { copyRecord, isScalar, snapshotConditions, validateKey } from "./validate.js";
 
 type RecordSource = () => Iterable<readonly [Key, Row]>;
 
 interface QueryOrder {
   readonly field: string;
   readonly direction: "asc" | "desc";
+}
+
+interface QueryCursor {
+  readonly value: Scalar | undefined;
+  readonly key: Key;
 }
 
 export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
@@ -27,6 +32,7 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
   readonly #limit: number | undefined;
   readonly #ranges: ReadonlyArray<RangePredicate>;
   readonly #indexAccess: RangeIndexAccess | undefined;
+  readonly #cursor: QueryCursor | undefined;
 
   constructor(
     source: RecordSource,
@@ -36,6 +42,7 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
     limit?: number,
     ranges: ReadonlyArray<RangePredicate> = [],
     indexAccess?: RangeIndexAccess,
+    cursor?: QueryCursor,
   ) {
     this.#source = source;
     this.#host = host;
@@ -44,6 +51,7 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
     this.#limit = limit;
     this.#ranges = ranges;
     this.#indexAccess = indexAccess;
+    this.#cursor = cursor;
   }
 
   where(conditions: Partial<T>): Query<T> {
@@ -56,6 +64,7 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
       this.#limit,
       this.#ranges,
       this.#indexAccess,
+      this.#cursor,
     );
   }
 
@@ -69,6 +78,7 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
       this.#limit,
       [...this.#ranges, predicate],
       this.#indexAccess,
+      this.#cursor,
     );
   }
 
@@ -84,6 +94,7 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
       this.#limit,
       this.#ranges,
       this.#indexAccess,
+      undefined,
     );
   }
 
@@ -99,6 +110,27 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
       n,
       this.#ranges,
       this.#indexAccess,
+      this.#cursor,
+    );
+  }
+
+  after(value: Scalar | undefined, key: Key): Query<T> {
+    if (this.#order === undefined) {
+      throw new Error("Query after requires orderBy");
+    }
+    if (value !== undefined && !isScalar(value)) {
+      throw new Error("Query cursor value must be a scalar");
+    }
+    validateKey(key, "Query cursor key");
+    return new QueryImpl<T>(
+      this.#source,
+      this.#host,
+      this.#conditions,
+      this.#order,
+      this.#limit,
+      this.#ranges,
+      this.#indexAccess,
+      { value, key },
     );
   }
 
@@ -117,42 +149,62 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
       throw new Error("This query cannot be subscribed to");
     }
     let incremental: TopKSubscription | undefined;
+    let reason: string | null = null;
     if (host.supportsIncrementalTopK === true) {
       try {
         incremental = this.#createIncrementalSubscription();
       } catch {
-        incremental = undefined;
+        reason = "subscription setup failed";
       }
+      if (incremental === undefined && reason === null) {
+        reason = this.#incrementalShapeReason() ?? "missing sort field";
+      }
+    } else {
+      reason = "incremental top-K not supported";
     }
+    const order = this.#order;
+    const description: SubscriptionInspection = {
+      collection: this.#indexAccess?.name ?? null,
+      mode: incremental === undefined ? "full" : "incremental",
+      reason,
+      orderBy:
+        order === undefined
+          ? null
+          : { field: order.field, direction: order.direction },
+      limit: this.#limit ?? null,
+    };
     return host.subscribe(
       () => this.exec() as unknown as Row[],
       (rows) => listener(rows as unknown as T[]),
       onError,
       incremental,
+      description,
     );
   }
 
-  #createIncrementalSubscription(): TopKSubscription | undefined {
-    const order = this.#order;
+  /** The query shape reason that blocks incremental delivery, if any. */
+  #incrementalShapeReason(): string | undefined {
+    if (this.#order === undefined) return "no orderBy";
     const limit = this.#limit;
-    const access = this.#indexAccess;
-    if (
-      order === undefined ||
-      limit === undefined ||
-      limit < 1 ||
-      access === undefined ||
-      !isRangeIndexEnabled()
-    ) {
-      return undefined;
-    }
+    if (limit === undefined || limit < 1) return "no limit";
+    if (this.#indexAccess === undefined) return "no index access";
+    if (this.#cursor !== undefined) return "cursor query";
+    if (!isRangeIndexEnabled()) return "range index disabled";
+    return undefined;
+  }
+
+  #createIncrementalSubscription(): TopKSubscription | undefined {
+    if (this.#incrementalShapeReason() !== undefined) return undefined;
+    const access = this.#indexAccess!;
+    const order = this.#order!;
+    const limit = this.#limit!;
     const rows = access.rows();
-    for (const row of rows.values()) {
-      if (!hasField(row, order.field)) return undefined;
-    }
+    const index = access.index(order.field);
+    if (index.entryCount(rows) !== rows.size) return undefined;
     return new TopKSubscription({
       name: access.name,
       rows: access.rows,
-      index: access.index(order.field),
+      index,
       field: order.field,
       direction: order.direction,
       limit,
@@ -161,60 +213,36 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
     });
   }
 
+  count(): number {
+    const limit = this.#limit;
+    if (limit === 0) return 0;
+    let count = 0;
+    this.#visitMatches(() => {
+      count += 1;
+      return limit === undefined || count < limit;
+    });
+    return count;
+  }
+
+  exists(): boolean {
+    if (this.#limit === 0) return false;
+    let found = false;
+    this.#visitMatches(() => {
+      found = true;
+      return false;
+    });
+    return found;
+  }
+
   exec(): T[] {
-    const ranges = this.#ranges;
+    const rows: Array<readonly [Key, Row]> = [];
+    const ordered = this.#visitMatches((key, row) => {
+      rows.push([key, row]);
+      return true;
+    });
+
     const order = this.#order;
-    let rows: Array<readonly [Key, Row]> | undefined;
-    let indexed = false;
-
-    const equality = this.#indexAccess?.equality;
-    if (this.#conditions.length > 0 && equality !== undefined) {
-      const keys = equality(this.#conditions);
-      if (keys !== undefined) {
-        const rowsOf = this.#indexAccess!.rows();
-        const candidates: Array<readonly [Key, Row]> = [];
-        for (const key of keys) {
-          const row = rowsOf.get(key);
-          if (row !== undefined && rowMatches(row, this.#conditions, ranges)) {
-            candidates.push([key, row]);
-          }
-        }
-        rows = candidates;
-      }
-    }
-
-    if (rows === undefined && ranges.length > 0 && order !== undefined) {
-      const access = this.#indexAccess;
-      if (access !== undefined && isRangeIndexEnabled()) {
-        const narrow = ranges.find((range) => range.field === order.field);
-        if (narrow !== undefined) {
-          const rowsOf = access.rows();
-          const index = access.index(order.field);
-          const entries = index.select(rowsOf, narrow.lower, narrow.upper);
-          const candidates: Array<readonly [Key, Row]> = [];
-          for (const entry of entries) {
-            const row = rowsOf.get(entry.key);
-            if (row !== undefined && rowMatches(row, this.#conditions, ranges)) {
-              candidates.push([entry.key, row]);
-            }
-          }
-          rows = candidates;
-          indexed = true;
-          rangeIndexStats.indexedQueries += 1;
-        }
-      }
-    }
-
-    if (rows === undefined) {
-      const scanned: Array<readonly [Key, Row]> = [];
-      for (const entry of this.#source()) {
-        if (rowMatches(entry[1], this.#conditions, ranges)) scanned.push(entry);
-      }
-      rows = scanned;
-      if (ranges.length > 0) rangeIndexStats.fullScanQueries += 1;
-    }
-
-    if (order !== undefined && (!indexed || order.direction === "desc")) {
+    if (order !== undefined && !ordered) {
       rows.sort((a, b) => {
         const primary = compareField(a[1], b[1], order.field);
         if (primary !== 0) {
@@ -230,5 +258,99 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
       : rows.slice(0, limit);
     // Source rows were validated on write; restore the public generic at the result boundary.
     return visible.map(([, row]) => copyRecord(row) as T);
+  }
+
+  /**
+   * Walks matching entries in execution order, stopping when `visit` returns
+   * false. Returns whether the index already supplied the query order.
+   */
+  #visitMatches(visit: (key: Key, row: Row) => boolean): boolean {
+    const ranges = this.#ranges;
+    const order = this.#order;
+    const cursor = this.#cursor;
+
+    const equality = this.#indexAccess?.equality;
+    if (this.#conditions.length > 0 && equality !== undefined) {
+      const keys = equality(this.#conditions);
+      if (keys !== undefined) {
+        const rowsOf = this.#indexAccess!.rows();
+        for (const key of keys) {
+          const row = rowsOf.get(key);
+          if (
+            row !== undefined &&
+            rowMatches(row, this.#conditions, ranges) &&
+            this.#afterCursor(key, row)
+          ) {
+            if (!visit(key, row)) return false;
+          }
+        }
+        return false;
+      }
+    }
+
+    if (ranges.length > 0 && order !== undefined) {
+      const access = this.#indexAccess;
+      if (access !== undefined && isRangeIndexEnabled()) {
+        const narrow = ranges.find((range) => range.field === order.field);
+        const cursorValue = cursor?.value;
+        // A cursor on a row without the sort field cannot be located in the
+        // index, so that shape scans and filters instead.
+        if (narrow !== undefined && (cursor === undefined || cursorValue !== undefined)) {
+          const rowsOf = access.rows();
+          const index = access.index(order.field);
+          index.ensureBuilt(rowsOf);
+          rangeIndexStats.indexedQueries += 1;
+          const positions = cursorValue === undefined
+            ? index.iterate(order.direction, narrow.lower, narrow.upper)
+            : index.iterateFrom(
+              order.direction,
+              cursorValue,
+              cursor!.key,
+              narrow.lower,
+              narrow.upper,
+            );
+          for (const position of positions) {
+            const key = index.keyAt(position);
+            const row = rowsOf.get(key);
+            if (row !== undefined && rowMatches(row, this.#conditions, ranges)) {
+              if (!visit(key, row)) return true;
+            }
+          }
+          return true;
+        }
+      }
+    }
+
+    if (ranges.length > 0) rangeIndexStats.fullScanQueries += 1;
+    for (const entry of this.#source()) {
+      if (
+        rowMatches(entry[1], this.#conditions, ranges) &&
+        this.#afterCursor(entry[0], entry[1])
+      ) {
+        if (!visit(entry[0], entry[1])) return false;
+      }
+    }
+    return false;
+  }
+
+  /** Whether a row sorts after the cursor in query order. */
+  #afterCursor(key: Key, row: Row): boolean {
+    const cursor = this.#cursor;
+    const order = this.#order;
+    if (cursor === undefined || order === undefined) return true;
+    const ascending = order.direction === "asc";
+    const rowHasField = hasField(row, order.field);
+    if (cursor.value === undefined) {
+      // A missing field ranks first ascending and last descending. Within the
+      // missing group, ties stay key ascending in both directions.
+      if (rowHasField) return ascending;
+      return compareKeys(key, cursor.key) > 0;
+    }
+    if (!rowHasField) return !ascending;
+    const primary = compareScalars(row[order.field], cursor.value);
+    if (primary !== 0) {
+      return ascending ? primary > 0 : primary < 0;
+    }
+    return compareKeys(key, cursor.key) > 0;
   }
 }

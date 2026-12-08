@@ -25,7 +25,7 @@ export function duplicateKeyError(collection: string, id: Key): Error {
   );
 }
 
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
+export function isPlainRecord(value: unknown): value is Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return false;
   }
@@ -33,7 +33,7 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return prototype === Object.prototype || prototype === null;
 }
 
-function isScalar(value: unknown): value is Scalar {
+export function isScalar(value: unknown): value is Scalar {
   return (
     value === null ||
     typeof value === "string" ||
@@ -150,6 +150,8 @@ export function snapshotBounds(bounds: unknown): Row {
 }
 
 export function copyRecord(record: Row): Row {
-  // The input has already been validated as flat scalars, so a shallow copy has no aliasing.
-  return Object.fromEntries(Object.entries(record));
+  // Validation guaranteed flat scalar values, so a shallow spread has no
+  // aliasing. Spread defines own data properties, keeping an own "__proto__"
+  // key ordinary data, and it is far cheaper than an entries round-trip.
+  return { ...record };
 }

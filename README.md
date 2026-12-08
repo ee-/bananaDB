@@ -4,12 +4,16 @@
   <img alt="bananaDB" src="https://raw.githubusercontent.com/ee-/bananaDB/main/docs/assets/logo-light.svg" width="210" height="44" />
 </picture>
 
-**bananaDB** is a 7.0 KiB, zero-dependency JavaScript database with live queries, atomic multi-collection batches, boundary copies, and optional IndexedDB persistence. A live top-50 query over 100,000 rows takes 0.016 ms per update.
+**bananaDB** is an 8.6 KiB, zero-dependency JavaScript database with live queries, atomic multi-collection batches, boundary copies, and optional IndexedDB persistence.
+
+The ordered top-50 write gate over 100,000 rows, worst-case updates targeting current top rows, records pooled p50 **0.0618 ms** and p99 **0.0882 ms**, **34.9 MiB** retained heap after subscription, and an **8.6 KiB (8,847 B)** gzipped core. Apple M5 Max, Node v22, five fresh processes; see [bench/TOP50.md](https://github.com/ee-/bananaDB/blob/main/bench/TOP50.md).
 
 Each `createDb()` returns an isolated, disposable in-memory store: synchronous, no global state, no `eval`, no Node built-ins. Runs in browsers (including MV3 extensions and webviews) and Node.js 20+.
 
+Try the [live leaderboard demo](https://ee-.github.io/bananaDB/): 100,000 rows, streaming score updates, and top-K latency measured in your browser. It runs from a static page with no install.
+
 [![npm](https://img.shields.io/npm/v/@ee-/bananadb?color=f5d90a&labelColor=222)](https://www.npmjs.com/package/@ee-/bananadb)
-[![gzip size](https://img.shields.io/badge/gzip-7.0%20KiB-f5d90a?labelColor=222)](https://github.com/ee-/bananaDB/blob/main/bench/COMPARE.md)
+[![gzip size](https://img.shields.io/badge/gzip-8.6%20KiB-f5d90a?labelColor=222)](https://github.com/ee-/bananaDB/blob/main/bench/COMPARE.md)
 [![dependencies](https://img.shields.io/badge/dependencies-0-f5d90a?labelColor=222)](package.json)
 
 ```sh
@@ -35,21 +39,26 @@ The listener runs synchronously with the current result, then only when the top 
 
 ## Fast where it counts
 
-Live top-50 query over 100,000 rows, one update at a time (Node, 5 fresh processes):
+Cross-library comparison over a live top-50 query on 100,000 rows with random targets, one update at a time. Median of five fresh Node v22 processes on an Apple M5 Max. These are the comparison workload's numbers, not the ordered top-50 gate above; see [bench/COMPARE.md](https://github.com/ee-/bananaDB/blob/main/bench/COMPARE.md).
 
-| Library | Update (p50) | Cold start | Gzip |
-| --- | ---: | ---: | ---: |
-| **bananaDB** | **0.016 ms** | 79.3 ms | **7.0 KiB** |
-| Plain `Map` + sort | 5.44 ms | 12.3 ms | 0 KiB |
-| TinyBase | 6.62 ms | 263 ms | 15.4 KiB |
-| LokiJS | 8.25 ms | 538 ms | 20.3 KiB |
-| RxDB (memory, async) | 0.032 ms | 161 ms | 45.2 KiB |
+| Library | Update (p50) | Cold start | Heap | Gzip |
+| --- | ---: | ---: | ---: | ---: |
+| **bananaDB** | **0.009 ms** | 59.1 ms | 11.4 MiB | **8.6 KiB** |
+| Plain `Map` + full sort | 5.65 ms | 17.8 ms | 9.7 MiB | 0 KiB |
+| Plain `Map` + sorted array | 0.095 ms | 13.3 ms | 12.7 MiB | 0 KiB |
+| TinyBase | 7.03 ms | 270 ms | 34.6 MiB | 15.4 KiB |
+| LokiJS | 6.97 ms | 558 ms | 13.5 MiB | 20.3 KiB |
+| RxDB (memory, async) | 0.037 ms | 170 ms | 75.6 MiB | 45.2 KiB |
 
-Same dataset and verified top-50 output across all rows (RxDB is async with schema and replication primitives; Dexie is IndexedDB-only). Full report (p99, heap, versions): [bench/COMPARE.md](https://github.com/ee-/bananaDB/blob/main/bench/COMPARE.md). Reproduce: `npm run bench:compare`.
+Same dataset and verified top-50 output across all rows (RxDB is async with schema and replication primitives; Dexie is IndexedDB-only). Full report (p99, versions): [bench/COMPARE.md](https://github.com/ee-/bananaDB/blob/main/bench/COMPARE.md). Reproduce: `npm run bench:compare`.
 
 ## Use with React
 
+`@ee-/bananadb/react` exports `useLiveQuery` as an optional entry. React is a peer dependency, so the core entry stays React-free.
+
 ```ts
+import { useLiveQuery } from "@ee-/bananadb/react";
+
 // Define once (or memoize) so the subscription stays stable across renders
 const top3Query = players.where({}).orderBy("score", "desc").limit(3);
 
@@ -59,39 +68,9 @@ function Leaderboard() {
 }
 ```
 
-The hook is a thin `useSyncExternalStore` wrapper over `query.exec()` and `query.subscribe()`:
+The hook is a thin `useSyncExternalStore` wrapper: the first render reads `query.exec()`, each subscription delivery replaces the snapshot and re-renders, and unmounting unsubscribes. Its snapshot is a stable reference between data changes, and it supports server rendering.
 
-<details>
-<summary>Show the hook</summary>
-
-```ts
-import { useMemo, useSyncExternalStore } from "react";
-import type { Query } from "@ee-/bananadb";
-
-function useLiveQuery<T>(query: Query<T>): T[] {
-  const store = useMemo(() => {
-    let snapshot = query.exec();
-    return {
-      getSnapshot: () => snapshot,
-      subscribe: (onChange: () => void) => {
-        let initial = true;
-        return query.subscribe((rows) => {
-          snapshot = rows;
-          if (initial) {
-            initial = false;
-            return;
-          }
-          onChange();
-        });
-      },
-    };
-  }, [query]);
-
-  return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-}
-```
-
-</details>
+Queries also work directly as Svelte stores: `query.subscribe` already satisfies Svelte's store contract, so `$query` updates when the result changes.
 
 ## Keep data across restarts
 
@@ -106,17 +85,22 @@ await db.batch((tx) => {
 });
 ```
 
-See [offline mode](https://github.com/ee-/bananaDB/blob/main/docs/offline.md) and [browser support](docs/SUPPORT.md).
+See [offline mode](https://github.com/ee-/bananaDB/blob/main/docs/offline.md) and [browser support](docs/SUPPORT.md). The offline entry is window-only: it needs a browser window and is not supported in service workers, Web Workers, or Office add-in webviews. Use the in-memory core and move a `db.snapshot()` across those boundaries instead; see [recipes](https://github.com/ee-/bananaDB/blob/main/docs/recipes.md).
 
 ## Where it fits
 
-Games and simulations, Office.js add-ins, MV3 browser extensions, high-frequency live dashboards, and local-first single-user tools.
+Games and simulations, high-frequency live dashboards, and local-first single-user tools. The in-memory core also runs where the offline entry does not: MV3 service workers, Web Workers, and Office.js add-in webviews.
+
+- **MV3 extensions.** Chrome stops an idle service worker, which drops in-memory state. Save `db.snapshot()` to `chrome.storage.local` after each write and import it on wake. [Recipe](https://github.com/ee-/bananaDB/blob/main/docs/recipes.md#mv3-service-worker).
+- **Web Workers.** Send query specs and writes to one worker; receive rows or snapshots over `postMessage`. [Recipe](https://github.com/ee-/bananaDB/blob/main/docs/recipes.md#web-worker).
+- **Office.js add-ins.** The in-memory core runs in the add-in webview. Office on Mac uses WebKit/WKWebView, so offline mode is unsupported there. [Support](docs/SUPPORT.md).
 
 Records are flat objects of strings, finite numbers, booleans, and `null`. If you need SQL, joins, nested documents, multi-tab writes, or server sync, reach for a heavier engine.
 
 ## Go deeper
 
 [API reference](https://github.com/ee-/bananaDB/blob/main/docs/api.md) ·
+[Recipes](https://github.com/ee-/bananaDB/blob/main/docs/recipes.md) ·
 [Offline mode](https://github.com/ee-/bananaDB/blob/main/docs/offline.md) ·
 [Browser support](docs/SUPPORT.md) ·
 [Migration](MIGRATION.md) ·

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createDb, type Key, type Scalar } from "../../src/index.js";
 import {
+  RangeIndex,
   rangeIndexStats,
   resetRangeIndexStats,
   setRangeIndexEnabled,
@@ -16,6 +17,10 @@ type Row = { readonly id: Key; [field: string]: Scalar };
 
 function ids(rows: readonly Row[]): Key[] {
   return rows.map((row) => row.id);
+}
+
+function keysAt(index: RangeIndex, positions: Iterable<number>): Key[] {
+  return [...positions].map((position) => index.keyAt(position));
 }
 
 test("seeded range differential matches the independent model and full scan", () => {
@@ -144,4 +149,238 @@ test("indexed range results stay exact across update, delete, reinsert, and batc
   } finally {
     setRangeIndexEnabled(true);
   }
+});
+
+test("rebuild replaces a built index in one pass without another lazy build", () => {
+  const index = new RangeIndex("amount");
+  const rows = new Map<Key, Row>([
+    ["a", { id: "a", amount: 5 }],
+    ["b", { id: "b", amount: 5 }],
+    ["c", { id: "c" }],
+    ["d", { id: "d", amount: 9 }],
+  ]);
+  const buildsBefore = rangeIndexStats.builds;
+  index.ensureBuilt(rows);
+  assert.equal(rangeIndexStats.builds, buildsBefore + 1);
+  assert.deepEqual(
+    keysAt(index, index.iterate("asc", undefined, undefined)),
+    ["a", "b", "d"],
+  );
+
+  rows.set("a", { id: "a", amount: 2 });
+  rows.delete("b");
+  rows.set("e", { id: "e", amount: 4 });
+  rows.set("f", { id: "f" });
+  index.rebuild(rows);
+  assert.equal(rangeIndexStats.builds, buildsBefore + 1);
+  assert.deepEqual(
+    keysAt(index, index.iterate("asc", undefined, undefined)),
+    ["a", "e", "d"],
+  );
+  assert.deepEqual(
+    keysAt(index, index.iterate("desc", undefined, undefined)),
+    ["d", "e", "a"],
+  );
+  assert.deepEqual(
+    keysAt(index, index.iterate("asc", { value: 4, inclusive: true }, undefined)),
+    ["e", "d"],
+  );
+});
+
+test("iterate preserves tie order across equal values", () => {
+  const index = new RangeIndex("amount");
+  const rows = new Map<Key, Row>([
+    ["c", { id: "c", amount: 5 }],
+    ["a", { id: "a", amount: 5 }],
+    ["b", { id: "b", amount: 5 }],
+    ["n2", { id: "n2", amount: null }],
+    ["n1", { id: "n1", amount: null }],
+    ["x", { id: "x" }],
+  ]);
+  index.ensureBuilt(rows);
+  assert.deepEqual(
+    keysAt(index, index.iterate("asc", undefined, undefined)),
+    ["n1", "n2", "a", "b", "c"],
+  );
+  assert.deepEqual(
+    keysAt(index, index.iterate("desc", undefined, undefined)),
+    ["a", "b", "c", "n1", "n2"],
+  );
+  assert.deepEqual(
+    keysAt(index, index.iterate("asc", { value: 5, inclusive: true }, undefined)),
+    ["a", "b", "c"],
+  );
+  assert.deepEqual(
+    keysAt(index, index.iterate("desc", { value: 5, inclusive: true }, undefined)),
+    ["a", "b", "c"],
+  );
+  assert.deepEqual(
+    keysAt(index, index.iterate("asc", undefined, { value: 5, inclusive: true })),
+    ["n1", "n2", "a", "b", "c"],
+  );
+});
+
+test("rebuild leaves an unbuilt index lazy for the first query", () => {
+  const index = new RangeIndex("amount");
+  const rows = new Map<Key, Row>([["a", { id: "a", amount: 3 }]]);
+  const buildsBefore = rangeIndexStats.builds;
+  index.rebuild(rows);
+  assert.equal(rangeIndexStats.builds, buildsBefore);
+  index.ensureBuilt(rows);
+  assert.deepEqual(
+    keysAt(index, index.iterate("asc", undefined, undefined)),
+    ["a"],
+  );
+  assert.equal(rangeIndexStats.builds, buildsBefore + 1);
+});
+
+test("bulk commits keep range subscriptions exact across the rebuild threshold", () => {
+  resetRangeIndexStats();
+  setRangeIndexEnabled(true);
+  try {
+    const db = createDb();
+    const rows = db.createCollection<Row>("rows");
+    const initial = Array.from({ length: 1200 }, (_, index) => ({
+      id: index,
+      amount: index,
+    }));
+    db.batch((tx) => {
+      const table = tx.collection<Row>("rows");
+      for (const row of initial) table.insert(row);
+    });
+
+    const seen: Key[][] = [];
+    const query = rows.range("amount", { gte: 150 }).orderBy("amount", "asc").limit(5);
+    const unsubscribe = query.subscribe((delivered) => {
+      seen.push(delivered.map((row) => row.id));
+    });
+
+    // One commit changes every indexed row and adds rows above the range.
+    db.batch((tx) => {
+      const table = tx.collection<Row>("rows");
+      for (let index = 0; index < 1200; index += 1) {
+        table.update(index, { amount: index * 3 });
+      }
+      for (let index = 0; index < 100; index += 1) {
+        table.insert({ id: 2000 + index, amount: 1000 + index });
+      }
+    });
+
+    const expected = [50, 51, 52, 53, 54];
+    assert.deepEqual(
+      query.exec().map((row) => row.id),
+      expected,
+    );
+    assert.deepEqual(seen.at(-1), expected);
+
+    // One commit below the threshold changes a single indexed row.
+    rows.update(54, { amount: 149 });
+    assert.deepEqual(
+      query.exec().map((row) => row.id),
+      [50, 51, 52, 53, 55],
+    );
+    assert.deepEqual(seen.at(-1), [50, 51, 52, 53, 55]);
+    unsubscribe();
+  } finally {
+    setRangeIndexEnabled(true);
+  }
+});
+
+function cursorKeys(
+  index: RangeIndex,
+  direction: "asc" | "desc",
+  value: Scalar,
+  key: Key,
+  lower?: { readonly value: Scalar; readonly inclusive: boolean },
+  upper?: { readonly value: Scalar; readonly inclusive: boolean },
+): Key[] {
+  return keysAt(index, index.iterateFrom(direction, value, key, lower, upper));
+}
+
+test("iterateFrom starts after the cursor in query order", () => {
+  const index = new RangeIndex("amount");
+  const rows = new Map<Key, Row>([
+    ["c", { id: "c", amount: 5 }],
+    ["a", { id: "a", amount: 5 }],
+    ["b", { id: "b", amount: 5 }],
+    ["n2", { id: "n2", amount: null }],
+    ["n1", { id: "n1", amount: null }],
+    ["m", { id: "m", amount: 2 }],
+    ["x", { id: "x" }],
+  ]);
+  index.ensureBuilt(rows);
+  assert.deepEqual(keysAt(index, index.iterate("asc", undefined, undefined)), [
+    "n1", "n2", "m", "a", "b", "c",
+  ]);
+  assert.deepEqual(keysAt(index, index.iterate("desc", undefined, undefined)), [
+    "a", "b", "c", "m", "n1", "n2",
+  ]);
+
+  assert.deepEqual(cursorKeys(index, "asc", 2, "m"), ["a", "b", "c"]);
+  assert.deepEqual(cursorKeys(index, "asc", 4, 0), ["a", "b", "c"]);
+  assert.deepEqual(cursorKeys(index, "asc", 5, "a"), ["b", "c"]);
+  assert.deepEqual(cursorKeys(index, "asc", 5, "c"), []);
+  assert.deepEqual(cursorKeys(index, "asc", 5, "x"), []);
+  assert.deepEqual(cursorKeys(index, "asc", null, "n1"), ["n2", "m", "a", "b", "c"]);
+  assert.deepEqual(cursorKeys(index, "asc", null, "n2"), ["m", "a", "b", "c"]);
+
+  assert.deepEqual(cursorKeys(index, "desc", 5, "a"), ["b", "c", "m", "n1", "n2"]);
+  assert.deepEqual(cursorKeys(index, "desc", 5, "b"), ["c", "m", "n1", "n2"]);
+  assert.deepEqual(cursorKeys(index, "desc", 5, "c"), ["m", "n1", "n2"]);
+  assert.deepEqual(cursorKeys(index, "desc", 5, "x"), ["m", "n1", "n2"]);
+  assert.deepEqual(cursorKeys(index, "desc", 2, "m"), ["n1", "n2"]);
+  assert.deepEqual(cursorKeys(index, "desc", 2, "a"), ["m", "n1", "n2"]);
+  assert.deepEqual(cursorKeys(index, "desc", 1, 0), ["n1", "n2"]);
+  assert.deepEqual(cursorKeys(index, "desc", null, "n1"), ["n2"]);
+  assert.deepEqual(cursorKeys(index, "desc", null, "n2"), []);
+  assert.deepEqual(cursorKeys(index, "desc", 9, "z"), ["a", "b", "c", "m", "n1", "n2"]);
+});
+
+test("iterateFrom respects range bounds around the cursor", () => {
+  const index = new RangeIndex("amount");
+  const rows = new Map<Key, Row>([
+    ["c", { id: "c", amount: 5 }],
+    ["a", { id: "a", amount: 5 }],
+    ["b", { id: "b", amount: 5 }],
+    ["n2", { id: "n2", amount: null }],
+    ["n1", { id: "n1", amount: null }],
+    ["m", { id: "m", amount: 2 }],
+  ]);
+  index.ensureBuilt(rows);
+
+  assert.deepEqual(
+    cursorKeys(index, "asc", 2, "m", { value: 2, inclusive: true }, undefined),
+    ["a", "b", "c"],
+  );
+  assert.deepEqual(
+    cursorKeys(index, "asc", null, "n1", undefined, { value: 5, inclusive: false }),
+    ["n2", "m"],
+  );
+  assert.deepEqual(
+    cursorKeys(index, "asc", null, "n1", { value: 2, inclusive: true }, undefined),
+    ["m", "a", "b", "c"],
+  );
+  assert.deepEqual(
+    cursorKeys(index, "asc", 5, "a", undefined, { value: 5, inclusive: false }),
+    [],
+  );
+  assert.deepEqual(
+    cursorKeys(index, "desc", 5, "a", { value: 2, inclusive: true }, undefined),
+    ["b", "c", "m"],
+  );
+  assert.deepEqual(
+    cursorKeys(index, "desc", 5, "c", undefined, { value: 2, inclusive: false }),
+    ["n1", "n2"],
+  );
+  assert.deepEqual(
+    cursorKeys(index, "desc", 9, "z", { value: 2, inclusive: true }, { value: 5, inclusive: true }),
+    ["a", "b", "c", "m"],
+  );
+});
+
+test("iterateFrom on an empty or unbuilt index yields nothing", () => {
+  const index = new RangeIndex("amount");
+  assert.deepEqual(cursorKeys(index, "asc", 1, "a"), []);
+  index.ensureBuilt(new Map<Key, Row>());
+  assert.deepEqual(cursorKeys(index, "desc", 1, "a"), []);
 });

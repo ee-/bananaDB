@@ -52,8 +52,8 @@ export interface BenchSuiteOptions {
 }
 
 const benchGlobal = globalThis as typeof globalThis & {
-  __koiBenchSink?: number;
-  __koiBenchStores?: readonly BenchStore[];
+  __bananaBenchSink?: number;
+  __bananaBenchStores?: readonly BenchStore[];
 };
 
 const POINT_THROUGHPUT_REPLAYS = 4;
@@ -366,7 +366,7 @@ function timePointThroughput(store: BenchStore, ops: readonly PointOp[]): number
     }
   }
   const elapsedMs = performance.now() - start;
-  benchGlobal.__koiBenchSink = sink;
+  benchGlobal.__bananaBenchSink = sink;
   return elapsedMs;
 }
 
@@ -395,7 +395,7 @@ function timePointLatencies(store: BenchStore, ops: readonly PointOp[]): PointLa
     if (op.kind === "read") reads.push(latency);
     else updates.push(latency);
   }
-  benchGlobal.__koiBenchSink = sink;
+  benchGlobal.__bananaBenchSink = sink;
   return { all, reads, updates };
 }
 
@@ -406,7 +406,7 @@ function timePointRun(
 ): PointRun {
   const elapsedMs = timePointThroughput(throughputStore, ops);
   const latencies = timePointLatencies(latencyStore, ops);
-  benchGlobal.__koiBenchStores = [throughputStore, latencyStore];
+  benchGlobal.__bananaBenchStores = [throughputStore, latencyStore];
   const seconds = elapsedMs / 1000;
   const throughputOperations = ops.length * POINT_THROUGHPUT_REPLAYS;
   return {
@@ -504,7 +504,7 @@ function timeBulkLoad(data: ScaleData): BulkLoadResult[] {
         latencyStore.insert(data.rows[index]!);
         latencies[index] = performance.now() - opStart;
       }
-      benchGlobal.__koiBenchStores = [throughputStore, latencyStore];
+      benchGlobal.__bananaBenchStores = [throughputStore, latencyStore];
       runs.push({
         rows: data.rows.length,
         elapsedMs,
@@ -536,7 +536,7 @@ function timeSerialInserts(data: ScaleData): SerialInsertResult[] {
     for (const record of data.serial) warmup.insert(record);
     const runs: BenchRun[] = [];
     for (let repetition = 0; repetition < SERIAL_INSERT_REPETITIONS; repetition += 1) {
-      benchGlobal.__koiBenchStores = [];
+      benchGlobal.__bananaBenchStores = [];
       const throughputStores = new Array<BenchStore>(SERIAL_THROUGHPUT_STORES);
       for (let index = 0; index < throughputStores.length; index += 1) {
         throughputStores[index] = buildStore(implementation, data.rows);
@@ -550,7 +550,7 @@ function timeSerialInserts(data: ScaleData): SerialInsertResult[] {
         }
       }
       const elapsedMs = performance.now() - start;
-      benchGlobal.__koiBenchStores = throughputStores;
+      benchGlobal.__bananaBenchStores = throughputStores;
 
       const latencyStore = buildStore(implementation, data.rows);
       const latencies = new Array<number>(data.serial.length);
@@ -559,7 +559,7 @@ function timeSerialInserts(data: ScaleData): SerialInsertResult[] {
         latencyStore.insert(data.serial[index]!);
         latencies[index] = performance.now() - opStart;
       }
-      benchGlobal.__koiBenchStores = [...throughputStores, latencyStore];
+      benchGlobal.__bananaBenchStores = [...throughputStores, latencyStore];
       runs.push({
         operations: throughputOperations,
         elapsedMs,
@@ -664,7 +664,7 @@ export function runBenchSuite(options: BenchSuiteOptions): BenchSuiteResult {
   }
 
   const meta: BenchMeta = {
-    suite: "koidb-v0.1-bench",
+    suite: "bananadb-v0.1-bench",
     runtime: options.runtime,
     versions: { ...options.versions, lokijs: LOKIJS_VERSION },
     environment: options.environment ?? {},

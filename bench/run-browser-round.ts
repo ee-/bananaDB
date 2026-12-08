@@ -58,7 +58,7 @@ options: { channel?: string; retainedRows?: number[]; environment?: Record<strin
     await page.goto(`${server.url}/index.html`, { waitUntil: "load", timeout: 600_000 });
     const result = (await page.evaluate(
       (requested) => {
-        const run = window.__koiBench;
+        const run = window.__bananaBench;
         if (run === undefined) throw new Error("Benchmark entry did not initialize");
         return run(requested ?? undefined) as BenchSuiteResult;
       },
@@ -98,15 +98,15 @@ await cdp.send("HeapProfiler.collectGarbage");
 return ((await cdp.send("Runtime.getHeapUsage")) as { usedSize: number }).usedSize;
 };
 try {
-await page.evaluate(() => window.__koiBenchRetainedRelease?.());
+await page.evaluate(() => window.__bananaBenchRetainedRelease?.());
 const baselineBytes = await used();
 await page.evaluate((count) => {
-const build = window.__koiBenchRetainedBuild;
+const build = window.__bananaBenchRetainedBuild;
 if (build === undefined) throw new Error("retained entry missing");
 build(count);
 }, rows);
 const loadedBytes = await used();
-await page.evaluate(() => window.__koiBenchRetainedRelease?.());
+await page.evaluate(() => window.__bananaBenchRetainedRelease?.());
 return {
 scale: rows,
 baselineBytes,

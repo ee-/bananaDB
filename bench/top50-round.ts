@@ -96,6 +96,7 @@ interface RoundReport {
   readonly multipleSubscribers: LoopResult;
   readonly randomWrites: LoopResult;
   readonly randomWriteDeliveries: number;
+  readonly randomWriteRebuilds: number;
   readonly matchRates: ReadonlyArray<{ readonly rate: number; readonly result: LoopResult }>;
   readonly unorderedLimitEarlyStop: {
     readonly iterations: number;
@@ -480,6 +481,7 @@ const matchRates = [
   return { rate, result };
 });
 
+const randomWriteRebuildsBefore = topKStats.rebuilds;
 const randomWrites = runRandomWrites({
   orders,
   query: buildQuery(orders, "status"),
@@ -488,6 +490,7 @@ const randomWrites = runRandomWrites({
   updates: RANDOM_UPDATES,
   warmup: COMPARE_WARMUP,
 });
+const randomWriteRebuilds = topKStats.rebuilds - randomWriteRebuildsBefore;
 
 const unorderedIterations = 1_000;
 const unorderedLatencies: number[] = [];
@@ -545,6 +548,7 @@ const report: RoundReport = {
   multipleSubscribers,
   randomWrites: randomWrites.result,
   randomWriteDeliveries: randomWrites.deliveries,
+  randomWriteRebuilds,
   matchRates,
   unorderedLimitEarlyStop,
   topKStats: {

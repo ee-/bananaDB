@@ -20,6 +20,9 @@ npm run bench:range
 # Incremental ordered top-K gate (ticket #15), five fresh OS processes:
 npm run bench:top50
 
+# Batch commit cost and the range-index rebuild threshold (ticket #70):
+npm run bench:batch-index
+
 # Batch scaling at 16,000 or 160,000 synthetic rows, main thread:
 npm run bench:batch-scale -- 10000
 
@@ -107,6 +110,11 @@ to target under ~10 minutes per runtime. Correctness checks are not reduced.
   a random-target arbitrary-amount write trace, per-round latencies, aggregate
   p50/p99, throughput, memory, cold start, comparison modes, and core/optional
   gzip sizes.
+- `bench/results/batch-index.json` and `bench/BATCH-INDEX.md` — batch commit
+  cost by changed-row count and the evidence for the 1,024-row range-index
+  rebuild threshold.
+- `bench/REBUILD-SKIP.md` — random-target write trace before and after the
+  top-K rebuild skip (ticket #69).
 - `bench/results/release/baseline.json` and `baseline.md` — five-round release
   aggregate, per-round raw data, spreads, retained memory, core size, and
   browser versions. `BANANADB_RELEASE_SMOKE=1` writes `smoke.json` and `smoke.md`
@@ -146,6 +154,6 @@ The candidate targets used in the report are 2,000,000 point reads/s,
 The committed run's 10k read verdicts and all mixed-write verdicts are clear
 passes. The 100k read verdicts are provisional: they come from a single
 full-suite run with three timed repetitions per point case, the observed
-full-run Chromium native 100k spread reached ~36%, and the Koi 100k YCSB C
+full-run Chromium native 100k spread reached ~36%, and the bananaDB 100k YCSB C
 median moved across benchmark revisions. Treat 100k read margins below ~1.5×
 as noise, not proof of target attainment.

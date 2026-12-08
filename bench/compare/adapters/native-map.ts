@@ -4,6 +4,7 @@ export function createNativeMapAdapter(): CompareAdapter {
   const map = new Map<string, BenchRow>();
   let deliver: ((top: readonly TopEntry[]) => void) | undefined;
 
+  // Copies on write and on delivery, like the other stores here.
   function computeTop(): TopEntry[] {
     const pending: TopEntry[] = [];
     for (const row of map.values()) {
@@ -17,13 +18,13 @@ export function createNativeMapAdapter(): CompareAdapter {
 
   return {
     name: "native-map",
-    label: "Plain `Map` + sort",
+    label: "Plain `Map` + full sort",
     model: "sync in-memory",
     version: process.version,
     setup(rows, onDelivery) {
       deliver = onDelivery;
       for (const row of rows) {
-        map.set(row.id, row);
+        map.set(row.id, { ...row });
       }
       deliver(computeTop());
     },

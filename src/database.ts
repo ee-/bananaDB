@@ -19,23 +19,39 @@ import {
 } from "./subscription.js";
 import { consumeThenable, isThenable } from "./thenable.js";
 import { TransactionImpl } from "./transaction.js";
+import { readSnapshot, SNAPSHOT_FORMAT, SNAPSHOT_FORMAT_VERSION } from "./snapshot.js";
 import type {
   Collection,
   CollectionDelta,
+  CollectionInspection,
   CollectionRecord,
   CommitEvent,
   Database,
+  DatabaseInspection,
+  EqualityIndexInspection,
   Key,
+  RangeIndexInspection,
   Row,
+  Snapshot,
+  SnapshotCollection,
+  SubscriptionInspection,
   Transaction,
   TransactionCollection,
 } from "./types.js";
 import {
+  copyRecord,
   duplicateKeyError,
   snapshotPatch,
   snapshotRecord,
   validateKey,
 } from "./validate.js";
+
+// Evidence: bench/BATCH-INDEX.md and bench/results/batch-index.json. The
+// earliest rebuild/splice crossover at a 1.25x tolerance is 512 changed rows;
+// this threshold is one doubling above it, where a rebuild is already about
+// 2.5x faster at 10,000 and 50,000 rows, while at 256 a rebuild is ~1.6x
+// slower. Smaller indexes cannot change 1,024 rows in one commit.
+const RANGE_INDEX_REBUILD_THRESHOLD = 1024;
 
 interface CommitListener {
   active: boolean;
@@ -87,6 +103,7 @@ export class DatabaseImpl implements Database, QuerySubscriptionHost {
     listener: (rows: Row[]) => void,
     onError?: (error: unknown) => void,
     incremental?: IncrementalSubscription,
+    description?: SubscriptionInspection,
   ): () => void {
     if (this.#batchActive) {
       const error = new Error("Subscriptions are not allowed inside db.batch");
@@ -94,7 +111,7 @@ export class DatabaseImpl implements Database, QuerySubscriptionHost {
       throw error;
     }
     return this.#notify(() =>
-      this.#subscriptions.subscribe(evaluate, listener, onError, incremental),
+      this.#subscriptions.subscribe(evaluate, listener, onError, incremental, description),
     );
   }
 
@@ -126,6 +143,68 @@ export class DatabaseImpl implements Database, QuerySubscriptionHost {
     }
     this.#collections.set(name, new Map());
     return new CollectionImpl<T>(this, name);
+  }
+
+  collection<T extends CollectionRecord<T>>(name: string): Collection<T> {
+    this.assertCollection(name);
+    return new CollectionImpl<T>(this, name);
+  }
+
+  snapshot(): Snapshot {
+    const collections: SnapshotCollection[] = [];
+    for (const [name, rows] of this.#collections) {
+      const records: Row[] = [];
+      for (const row of rows.values()) records.push(copyRecord(row));
+      collections.push({ name, records });
+    }
+    return {
+      format: SNAPSHOT_FORMAT,
+      formatVersion: SNAPSHOT_FORMAT_VERSION,
+      collections,
+    };
+  }
+
+  importSnapshot(snapshot: Snapshot): void {
+    this.#assertNotBatch("importSnapshot");
+    if (this.#collections.size > 0) {
+      throw new Error("importSnapshot requires an empty database");
+    }
+    // Validation and cloning finish before the only write below, so a rejected
+    // snapshot leaves the database untouched.
+    this.#collections = readSnapshot(snapshot);
+  }
+
+  inspect(): DatabaseInspection {
+    const collections: CollectionInspection[] = [];
+    for (const [name, rows] of this.#collections) {
+      collections.push({ name, rows: rows.size });
+    }
+
+    const rangeIndexes: RangeIndexInspection[] = [];
+    for (const [name, fields] of this.#rangeIndexes) {
+      for (const [field, index] of fields) {
+        rangeIndexes.push({
+          collection: name,
+          field,
+          built: index.built,
+          entries: index.built ? index.size : 0,
+        });
+      }
+    }
+
+    const equalityIndexes: EqualityIndexInspection[] = [];
+    for (const [name, indexes] of this.#equalityIndexes) {
+      for (const fields of indexes.describe()) {
+        equalityIndexes.push({ collection: name, fields: [...fields] });
+      }
+    }
+
+    return {
+      collections,
+      rangeIndexes,
+      equalityIndexes,
+      subscriptions: this.#subscriptions.inspect(),
+    };
   }
 
   createIndex(name: string, fields: readonly string[]): void {
@@ -334,9 +413,14 @@ export class DatabaseImpl implements Database, QuerySubscriptionHost {
       }
       const indexes = this.#rangeIndexes.get(name);
       if (indexes !== undefined) {
-        for (const index of indexes.values()) {
-          for (const [id, delta] of deltas) {
-            index.applyDelta(id, delta.before, delta.after);
+        if (deltas.size > RANGE_INDEX_REBUILD_THRESHOLD) {
+          const rows = this.rowsOf(name);
+          for (const index of indexes.values()) index.rebuild(rows);
+        } else {
+          for (const index of indexes.values()) {
+            for (const [id, delta] of deltas) {
+              index.applyDelta(id, delta.before, delta.after);
+            }
           }
         }
       }

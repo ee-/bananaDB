@@ -79,6 +79,58 @@ describe("top-K: incremental ordered results", () => {
     seen.unsubscribe();
   });
 
+  it("skips rebuilds for writes that cannot enter the visible top K", () => {
+    resetTopKStats();
+    setRangeIndexEnabled(true);
+    const { orders } = setup();
+    const query = orders
+      .where({ status: "pending" })
+      .orderBy("amount", "desc")
+      .limit(3);
+    const seen = watch(query);
+    assert.deepEqual(ids(seen.rows[0]!), [1, "a", "b"]);
+
+    const skip = (write: () => void): void => {
+      const rebuilds = topKStats.rebuilds;
+      const deliveries = seen.rows.length;
+      write();
+      assert.equal(topKStats.rebuilds, rebuilds);
+      assert.equal(seen.rows.length, deliveries);
+      latest(query, seen.rows);
+    };
+    const reload = (write: () => void, expected: Key[]): void => {
+      const rebuilds = topKStats.rebuilds;
+      const deliveries = seen.rows.length;
+      write();
+      assert.equal(topKStats.rebuilds, rebuilds + 1);
+      assert.equal(seen.rows.length, deliveries + 1);
+      assert.deepEqual(ids(seen.rows.at(-1)!), expected);
+      latest(query, seen.rows);
+    };
+
+    // A non-cached row whose new value ranks below the K-th row.
+    skip(() => orders.update("c", { amount: 4 }));
+    // Equal value with a larger key ranks after the K-th row.
+    skip(() => orders.update("c", { amount: 10 }));
+    // Equal value with a smaller key enters at rank K.
+    reload(
+      () => orders.insert({ id: "0", status: "pending", amount: 10 }),
+      [1, "0", "a"],
+    );
+    // A cached row leaving the top K.
+    reload(() => orders.update("a", { amount: 4 }), [1, "0", "b"]);
+    // A cached row reordering inside the top K.
+    reload(() => orders.update("0", { amount: 11 }), ["0", 1, "b"]);
+    // A non-cached row above the K-th value enters.
+    reload(() => orders.update("c", { amount: 11 }), ["0", "c", 1]);
+    // Equal value with a larger key than the numeric boundary stays out.
+    skip(() => orders.update("d", { amount: 10 }));
+    // A cached row leaving after a non-cached write was skipped.
+    reload(() => orders.delete(1), ["0", "c", "b"]);
+
+    seen.unsubscribe();
+  });
+
   it("maintains ascending limits and ignores non-matching or identical writes", () => {
     const { orders } = setup();
     const query = orders
@@ -370,6 +422,50 @@ describe("top-K: incremental ordered results", () => {
     latest(query, seen.rows);
     assert.notEqual(seen.rows[0], seen.rows[1]);
 
+    seen.unsubscribe();
+  });
+
+  it("seeds the initial delivery from the sorted index with ties and duplicates", () => {
+    resetTopKStats();
+    setRangeIndexEnabled(true);
+    const db = createDb();
+    const orders = db.createCollection<Order>("orders");
+    orders.insert({ id: "a", status: "pending", amount: 10 });
+    orders.insert({ id: "b", status: "pending", amount: 10 });
+    orders.insert({ id: 1, status: "pending", amount: 10 });
+    orders.insert({ id: "c", status: "pending", amount: 5 });
+    orders.insert({ id: "d", status: "pending", amount: 5 });
+    orders.insert({ id: "e", status: "done", amount: 7 });
+
+    const queries = [
+      orders.where({ status: "pending" }).orderBy("amount", "asc").limit(4),
+      orders.where({ status: "pending" }).orderBy("amount", "desc").limit(4),
+      orders
+        .where({ status: "pending" })
+        .range("amount", { gte: 5, lte: 10 })
+        .orderBy("amount", "desc")
+        .limit(3),
+      orders.where({ status: "done" }).orderBy("amount", "asc").limit(2),
+    ];
+
+    for (const query of queries) {
+      const seen = watch(query);
+      assert.deepEqual(seen.rows[0], query.exec());
+      seen.unsubscribe();
+    }
+    assert.ok(topKStats.plans >= queries.length);
+  });
+
+  it("seeds an empty initial delivery from the index", () => {
+    resetTopKStats();
+    const db = createDb();
+    const orders = db.createCollection<Order>("orders");
+    const query = orders.where({}).orderBy("amount", "asc").limit(5);
+    const seen = watch(query);
+
+    assert.equal(topKStats.plans, 1);
+    assert.deepEqual(seen.rows[0], []);
+    assert.deepEqual(seen.rows[0], query.exec());
     seen.unsubscribe();
   });
 });

@@ -4,6 +4,43 @@ All notable changes to bananaDB are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- `db.snapshot()` exports versioned plain data for every collection, and
+  `db.importSnapshot(snapshot)` restores it with full validation before any
+  state changes. `db.collection(name)` returns a handle to an existing
+  collection after an import.
+- `query.count()` and `query.exists()` read the same result as `exec()` without
+  sorting or allocating record copies.
+- `db.inspect()` reports row counts, range and equality index state, and each
+  active subscription's delivery mode and fallback reason as plain data, and
+  never builds a lazy index.
+- `query.after(value, key)` provides keyset pagination for ordered queries.
+  Pass `undefined` as `value` when the cursor row lacks the sort field; a
+  missing field ranks first ascending and last descending.
+- `@ee-/bananadb/react` exports `useLiveQuery`, a `useSyncExternalStore`
+  wrapper over the same query handle; React stays a peer dependency and the
+  core entry does not import it.
+
+### Changed
+
+- Boundary reads copy records with object spread instead of an entries round
+  trip, lowering retained heap without changing returned values.
+- Large batch commits rebuild a built range index in one pass instead of
+  splicing per changed row above the 1,024-row threshold. See
+  `bench/BATCH-INDEX.md`.
+- Range index queries walk parallel key and value arrays, avoiding a per-entry
+  object on every read.
+- Top-K subscriptions seed from the shared sort index and skip cache rebuilds
+  when a commit cannot change the visible result. See `bench/REBUILD-SKIP.md`.
+- Cross-library benchmarks use fair baselines (a plain `Map` with a sorted
+  array, and a LokiJS persistent view), and the README, support doc, and top-50
+  report agree on one number set.
+- A static leaderboard demo ships in `demo/`, with `build:demo` and `test:demo`
+  commands.
+
 ## 1.1.0 — 2026-12-05
 
 ### Added

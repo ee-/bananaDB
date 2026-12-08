@@ -1,6 +1,6 @@
 # Library Comparison: Live Top-50 over 100,000 Rows
 
-Generated 2026-12-08T13:29:57.860Z by `npm run bench:compare`.
+Generated 2026-12-08T16:37:40.211Z by `npm run bench:compare`.
 
 ## Environment
 
@@ -17,16 +17,18 @@ Generated 2026-12-08T13:29:57.860Z by `npm run bench:compare`.
 
 | Library | Version | Model | Update p50 | Update p99 | Cold start | Retained heap | Bundle (gzip) |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| **bananaDB** | 1.1.0 | sync in-memory | **0.016 ms** | 0.060 ms | 79.3 ms | 16.1 MiB | **7.0 KiB** |
-| Plain `Map` + sort | v22.23.2 | sync in-memory | 5.44 ms | 10.7 ms | 12.3 ms | 3.6 MiB | 0 KiB |
-| TinyBase | 10.1.0 | sync in-memory | 6.62 ms | 20.0 ms | 263 ms | 34.6 MiB | 15.4 KiB |
-| LokiJS | 1.5.12 | sync in-memory | 8.25 ms | 12.3 ms | 538 ms | 13.5 MiB | 20.3 KiB |
-| RxDB (memory, async) | 17.6.0 | async doc DB | 0.032 ms | 8.93 ms | 161 ms | 75.6 MiB | 45.2 KiB |
+| **bananaDB** | 1.1.0 | sync in-memory | **0.009 ms** | 0.048 ms | 59.1 ms | 11.4 MiB | **8.6 KiB** |
+| Plain `Map` + full sort | v22.23.2 | sync in-memory | 5.65 ms | 19.5 ms | 17.8 ms | 9.7 MiB | 0 KiB |
+| Plain `Map` + sorted array | v22.23.2 | sync in-memory | 0.095 ms | 0.106 ms | 13.3 ms | 12.7 MiB | 0 KiB |
+| TinyBase | 10.1.0 | sync in-memory | 7.03 ms | 18.7 ms | 270 ms | 34.6 MiB | 15.4 KiB |
+| LokiJS | 1.5.12 | sync in-memory | 6.97 ms | 9.49 ms | 558 ms | 13.5 MiB | 20.3 KiB |
+| RxDB (memory, async) | 17.6.0 | async doc DB | 0.037 ms | 7.91 ms | 170 ms | 75.6 MiB | 45.2 KiB |
 
 ## Adapter notes
 
 - **bananaDB**: built ESM entry (`dist/index.js`), bulk loaded in `db.batch`, subscribed via `where({ status: "pending" }).orderBy("amount", "desc").limit(50).subscribe()`.
-- **Plain `Map` + sort**: zero-dependency baseline storing rows in a `Map` and running `filter + sort + slice(0, 50)` on each update.
+- **Plain `Map` + full sort**: zero-dependency baseline storing rows in a `Map` and running `filter + sort + slice(0, 50)` on each update.
+- **Plain `Map` + sorted array**: the same `Map` store with pending rows kept in an `amount desc, id asc` array, so each update removes and re-inserts one entry with binary search and a splice instead of re-sorting.
 - **TinyBase**: `createStore()` loaded in `store.transaction()`, `createQueries(store)` with `where("status", "pending")`, subscribed via `addResultTableListener` reading `getResultSortedRowIds("top50", "amount", true, 0, 50)`.
 - **LokiJS**: `addCollection` with `indices: ["id", "amount"]`, `clone: false`, `disableMeta: true`, plus persistent `DynamicView` (`applyFind` + `applySortCriteria([["amount", true], ["id", false]])`).
 - **RxDB**: `getRxStorageMemory()` with compound index `["status", "amount", "id"]`, `bulkInsert` in 5,000-row chunks, subscribed via `collection.find(...).$` Observable. RxDB is asynchronous and includes JSON schema validation and replication primitives that bananaDB does not offer.
@@ -40,51 +42,61 @@ Every adapter runs in its own fresh Node process with `--expose-gc`. Outside the
 
 | Round | p50 | p99 | Cold start | Retained heap | Updates/s |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0.016 ms | 0.056 ms | 79.3 ms | 16.1 MiB | 55350 |
-| 2 | 0.016 ms | 0.063 ms | 80.1 ms | 16.1 MiB | 55580 |
-| 3 | 0.016 ms | 0.060 ms | 80.8 ms | 16.1 MiB | 45072 |
-| 4 | 0.016 ms | 0.068 ms | 79.1 ms | 16.1 MiB | 44586 |
-| 5 | 0.016 ms | 0.055 ms | 79.1 ms | 16.1 MiB | 46323 |
+| 1 | 0.009 ms | 0.040 ms | 61.2 ms | 11.4 MiB | 94293 |
+| 2 | 0.009 ms | 0.036 ms | 59.1 ms | 11.4 MiB | 95879 |
+| 3 | 0.009 ms | 0.048 ms | 59.1 ms | 11.4 MiB | 86423 |
+| 4 | 0.009 ms | 0.050 ms | 59.0 ms | 11.4 MiB | 89080 |
+| 5 | 0.009 ms | 0.048 ms | 58.9 ms | 11.4 MiB | 95300 |
 
-### Plain `Map` + sort (v22.23.2)
+### Plain `Map` + full sort (v22.23.2)
 
 | Round | p50 | p99 | Cold start | Retained heap | Updates/s |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 5.31 ms | 10.8 ms | 12.3 ms | 3.6 MiB | 161 |
-| 2 | 5.48 ms | 11.0 ms | 12.7 ms | 3.6 MiB | 157 |
-| 3 | 5.41 ms | 10.7 ms | 12.1 ms | 3.6 MiB | 159 |
-| 4 | 5.44 ms | 9.95 ms | 12.3 ms | 3.6 MiB | 158 |
-| 5 | 5.47 ms | 10.6 ms | 12.0 ms | 3.6 MiB | 157 |
+| 1 | 5.47 ms | 20.0 ms | 17.8 ms | 9.7 MiB | 172 |
+| 2 | 5.65 ms | 19.3 ms | 17.9 ms | 9.7 MiB | 168 |
+| 3 | 5.60 ms | 18.4 ms | 17.8 ms | 9.7 MiB | 169 |
+| 4 | 5.70 ms | 19.5 ms | 17.8 ms | 9.7 MiB | 165 |
+| 5 | 5.73 ms | 19.7 ms | 17.8 ms | 9.7 MiB | 164 |
+
+### Plain `Map` + sorted array (v22.23.2)
+
+| Round | p50 | p99 | Cold start | Retained heap | Updates/s |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.095 ms | 0.107 ms | 13.4 ms | 12.7 MiB | 10480 |
+| 2 | 0.091 ms | 0.102 ms | 13.3 ms | 12.7 MiB | 10838 |
+| 3 | 0.095 ms | 0.106 ms | 13.2 ms | 12.7 MiB | 10443 |
+| 4 | 0.095 ms | 0.105 ms | 13.5 ms | 12.7 MiB | 10415 |
+| 5 | 0.095 ms | 0.108 ms | 13.0 ms | 12.7 MiB | 10419 |
 
 ### TinyBase (10.1.0)
 
 | Round | p50 | p99 | Cold start | Retained heap | Updates/s |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 6.68 ms | 18.2 ms | 266 ms | 34.6 MiB | 143 |
-| 2 | 6.57 ms | 20.7 ms | 247 ms | 34.6 MiB | 144 |
-| 3 | 6.79 ms | 19.9 ms | 257 ms | 34.6 MiB | 139 |
-| 4 | 6.62 ms | 20.0 ms | 263 ms | 34.6 MiB | 145 |
-| 5 | 6.58 ms | 21.0 ms | 268 ms | 34.6 MiB | 145 |
+| 1 | 6.77 ms | 18.6 ms | 256 ms | 34.6 MiB | 141 |
+| 2 | 7.01 ms | 21.4 ms | 270 ms | 34.6 MiB | 136 |
+| 3 | 7.03 ms | 18.6 ms | 272 ms | 34.6 MiB | 136 |
+| 4 | 7.06 ms | 20.0 ms | 267 ms | 34.6 MiB | 135 |
+| 5 | 7.07 ms | 18.7 ms | 274 ms | 34.6 MiB | 135 |
 
 ### LokiJS (1.5.12)
 
 | Round | p50 | p99 | Cold start | Retained heap | Updates/s |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 8.25 ms | 15.0 ms | 559 ms | 13.5 MiB | 117 |
-| 2 | 8.95 ms | 12.3 ms | 538 ms | 13.5 MiB | 112 |
-| 3 | 7.07 ms | 11.0 ms | 528 ms | 13.5 MiB | 133 |
-| 4 | 8.99 ms | 15.8 ms | 542 ms | 13.5 MiB | 109 |
-| 5 | 7.65 ms | 10.8 ms | 537 ms | 13.5 MiB | 130 |
+| 1 | 6.97 ms | 9.71 ms | 548 ms | 13.5 MiB | 140 |
+| 2 | 6.95 ms | 8.86 ms | 558 ms | 13.5 MiB | 140 |
+| 3 | 7.15 ms | 11.1 ms | 554 ms | 13.5 MiB | 135 |
+| 4 | 7.06 ms | 9.05 ms | 582 ms | 13.5 MiB | 140 |
+| 5 | 6.78 ms | 9.49 ms | 573 ms | 13.5 MiB | 144 |
 
 ### RxDB (memory, async) (17.6.0)
 
 | Round | p50 | p99 | Cold start | Retained heap | Updates/s |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0.032 ms | 8.90 ms | 161 ms | 75.6 MiB | 4367 |
-| 2 | 0.032 ms | 9.36 ms | 162 ms | 75.6 MiB | 4329 |
-| 3 | 0.032 ms | 9.14 ms | 161 ms | 75.6 MiB | 4281 |
-| 4 | 0.032 ms | 8.93 ms | 160 ms | 75.8 MiB | 4351 |
-| 5 | 0.032 ms | 8.65 ms | 162 ms | 75.6 MiB | 4431 |
+| 1 | 0.039 ms | 7.91 ms | 172 ms | 75.6 MiB | 4635 |
+| 2 | 0.035 ms | 8.89 ms | 166 ms | 75.7 MiB | 4631 |
+| 3 | 0.036 ms | 8.04 ms | 169 ms | 75.6 MiB | 4596 |
+| 4 | 0.038 ms | 7.07 ms | 170 ms | 75.6 MiB | 4453 |
+| 5 | 0.037 ms | 7.54 ms | 171 ms | 75.6 MiB | 4739 |
 
 ## Reproduce
 

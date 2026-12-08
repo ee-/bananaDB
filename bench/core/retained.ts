@@ -1,4 +1,4 @@
-import { KoiStore } from "./implementations.js";
+import { BananaStore } from "./implementations.js";
 import { makeRows } from "./dataset.js";
 import type { BenchRecord } from "./types.js";
 
@@ -14,7 +14,7 @@ export interface RetainedScale {
 }
 
 const retainedGlobal = globalThis as typeof globalThis & {
-  __bananadbRetainedStore?: KoiStore;
+  __bananadbRetainedStore?: BananaStore;
 };
 
 export function retainedNodeScale(rows: number): RetainedScale {
@@ -26,7 +26,7 @@ export function retainedNodeScale(rows: number): RetainedScale {
     return process.memoryUsage().heapUsed;
   };
   const baselineBytes = used();
-  const store = new KoiStore();
+  const store = new BananaStore();
   // The store is reachable through globalThis until after the loaded GC read; a local
   // reference followed by `void store` is not enough, because V8 may collect the store
   // before the forced GC if it sees no later use. makeRows returns an array, so that

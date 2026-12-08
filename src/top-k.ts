@@ -1,5 +1,5 @@
 import type { CommitChanges, RowMap } from "./internal.js";
-import { hasField } from "./order.js";
+import { compareKeys, compareScalars, hasField } from "./order.js";
 import { rowMatches } from "./predicate.js";
 import {
   isRangeIndexEnabled,
@@ -53,6 +53,7 @@ export class TopKSubscription implements IncrementalSubscription {
   readonly #upper: RangeBound | undefined;
   #keys: Key[] = [];
   #cached = new Set<Key>();
+  #boundary: { readonly value: Scalar; readonly key: Key } | undefined;
   #supported = true;
 
   constructor(options: TopKOptions) {
@@ -72,9 +73,24 @@ export class TopKSubscription implements IncrementalSubscription {
     topKStats.plans += 1;
   }
 
+  initial(): Row[] {
+    this.#rebuild();
+    return this.#currentRows();
+  }
+
   reset(rows: readonly Row[]): void {
     this.#keys = rows.map((row) => row.id as Key);
     this.#cached = new Set(this.#keys);
+    this.#refreshBoundary();
+  }
+
+  describe(): {
+    readonly mode: "incremental" | "full";
+    readonly reason: string | null;
+  } {
+    if (!this.#supported) return { mode: "full", reason: "missing sort field" };
+    if (!isRangeIndexEnabled()) return { mode: "full", reason: "range index disabled" };
+    return { mode: "incremental", reason: null };
   }
 
   update(changes: CommitChanges): Row[] | undefined {
@@ -114,7 +130,8 @@ export class TopKSubscription implements IncrementalSubscription {
       }
       if (
         delta.after !== undefined &&
-        rowMatches(delta.after, this.#conditions, this.#ranges)
+        rowMatches(delta.after, this.#conditions, this.#ranges) &&
+        this.#canEnter(delta.after)
       ) {
         rebuild = true;
       }
@@ -132,20 +149,45 @@ export class TopKSubscription implements IncrementalSubscription {
     const rows = this.#rows();
     const next: Key[] = [];
     if (this.#limit > 0) {
-      for (const entry of this.#index.iterate(
+      for (const position of this.#index.iterate(
         this.#direction,
         this.#lower,
         this.#upper,
       )) {
-        const row = rows.get(entry.key);
+        const key = this.#index.keyAt(position);
+        const row = rows.get(key);
         if (row === undefined) continue;
         if (!rowMatches(row, this.#conditions, this.#ranges)) continue;
-        next.push(entry.key);
+        next.push(key);
         if (next.length >= this.#limit) break;
       }
     }
     this.#keys = next;
     this.#cached = new Set(next);
+    this.#refreshBoundary();
+  }
+
+  /** Ranks a matching row before the current K-th row in query order. */
+  #canEnter(row: Row): boolean {
+    if (this.#keys.length < this.#limit) return true;
+    const boundary = this.#boundary;
+    if (boundary === undefined) return true;
+    const comparison = compareScalars(row[this.#field], boundary.value);
+    if (comparison !== 0) {
+      return this.#direction === "asc" ? comparison < 0 : comparison > 0;
+    }
+    return compareKeys(row.id as Key, boundary.key) < 0;
+  }
+
+  #refreshBoundary(): void {
+    const key = this.#keys[this.#keys.length - 1];
+    if (this.#keys.length < this.#limit || key === undefined) {
+      this.#boundary = undefined;
+      return;
+    }
+    const row = this.#rows().get(key);
+    this.#boundary =
+      row === undefined ? undefined : { value: row[this.#field], key };
   }
 
   #currentRows(): Row[] {

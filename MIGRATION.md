@@ -10,6 +10,8 @@ The bananaDB package uses the scoped name `@ee-/bananadb`. Update imports from
 `koidb` and `koidb/offline` to `@ee-/bananadb` and `@ee-/bananadb/offline`.
 Existing offline databases keep their IndexedDB names, writer locks, and
 recovery database names. Existing `koidb-backup` files remain readable.
+The `koidb` names on this page are historical: they identify the pre-rename
+package, stored databases, and backup format, and stay for compatibility.
 
 ## From 0.1.0 to 1.0.0
 

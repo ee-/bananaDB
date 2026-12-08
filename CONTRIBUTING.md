@@ -18,6 +18,9 @@ npm install
 | `npm run test:unit` | `node:test` unit suite, including seeded scenarios |
 | `npm run test:acceptance` | `node:test` acceptance suite (`tsx`) |
 | `npm run test:browser` | `esbuild` + Playwright Chromium run |
+| `npm run test:react` | React hook checks in Playwright Chromium |
+| `npm run test:demo` | Static leaderboard demo checks in Playwright Chromium |
+| `npm run build:demo` | Rebuild the static leaderboard demo bundle |
 | `npm run test:offline` | Build + Playwright Chromium offline suite |
 | `npm run test:fault` | Seeded interruption, quota, and corruption scenarios only |
 | `npm run test:upgrade` | Real v1 fixture migration, recovery, and downgrade checks |
@@ -26,11 +29,14 @@ npm install
 | `npm run test:chrome:required` | Same as `test:chrome`, fails if Chrome Stable is missing |
 | `npm run test:seeds` | Differential seeds + order backfill in Node |
 | `npm run test:pack` | `npm pack` + consumer checks, including packed offline suite |
-| `npm test` | Build, check, and all five test suites |
+| `npm test` | Build, check, and all seven test suites |
 | `npm run verify:release` | Packed-tarball license, exports, declarations, and size checks |
 | `npm run test:rehearsal` | Real offline app: edit, kill, takeover, backup, and restore |
 | `npm run bench:release` | Five-round Node and browser release benchmark |
 | `npm run bench:top50` | Five-round incremental ordered top-50 benchmark |
+| `npm run bench:compare` | Cross-library live top-50 comparison |
+| `npm run bench:range` | Range-index read, write, and memory report |
+| `npm run bench:batch-index` | Batch commit cost and range-index rebuild threshold evidence |
 
 Targeted differential test runs:
 

@@ -13,6 +13,10 @@
     "./offline": {
       "types": "./dist/offline/index.d.ts",
       "import": "./dist/offline/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
     }
   },
   "files": [
@@ -28,11 +32,12 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "node scripts/clean.mjs && tsc -p tsconfig.build.json && tsc -p tsconfig.build.offline.json",
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.build.json && tsc -p tsconfig.build.offline.json && tsc -p tsconfig.build.react.json",
     "check": "tsc -p tsconfig.json",
     "test:unit": "tsx --test test/unit/*.test.ts",
     "test:acceptance": "tsx --test test/acceptance/*.test.ts",
     "test:browser": "tsx scripts/browser/run.ts",
+    "test:react": "tsx scripts/browser/react.ts",
     "test:offline": "npm run build && tsx scripts/browser/offline.ts",
     "test:fault": "npm run build && tsx scripts/browser/offline.ts --fault-only",
     "test:upgrade": "npm run build && tsx scripts/browser/offline.ts --upgrade-only",
@@ -45,18 +50,21 @@
     "test:rehearsal": "tsx scripts/rehearsal/run.ts",
     "verify:release": "tsx scripts/release-verify.ts",
     "release:check": "npm run build && npm run check && npm run test:unit && npm run test:acceptance && npm run test:browser && npm run verify:release",
-    "test": "npm run build && npm run check && npm run test:unit && npm run test:acceptance && npm run test:browser && npm run test:offline && npm run test:pack",
+    "test": "npm run build && npm run check && npm run test:unit && npm run test:acceptance && npm run test:browser && npm run test:react && npm run test:demo && npm run test:offline && npm run test:pack",
     "prepack": "npm run build",
     "bench:node": "tsx bench/run-node.ts",
     "bench:browser": "tsx bench/run-browser.ts",
     "bench:report": "tsx bench/report.ts",
     "bench:range": "tsx --expose-gc bench/range-index.ts",
     "bench:top50": "tsx bench/top50.ts",
+    "bench:batch-index": "node --expose-gc bench/batch-index.mjs",
     "bench:compare": "tsx bench/compare/run.ts",
     "bench:batch-scale": "tsx --expose-gc bench/batch-scale.mjs",
     "bench:index": "node --expose-gc bench/index-scale.mjs",
     "bench": "npm run bench:node && npm run bench:browser && npm run bench:report",
-    "bench:release": "tsx bench/release.ts"
+    "bench:release": "tsx bench/release.ts",
+    "build:demo": "node scripts/build-demo.mjs",
+    "test:demo": "tsx scripts/browser/demo.ts"
   },
   "keywords": [
     "database",
@@ -80,12 +88,24 @@
     "url": "https://github.com/ee-/bananaDB.git"
   },
   "dependencies": {},
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@types/lokijs": "1.5.14",
     "@types/node": "^26.6.11",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
     "esbuild": "^0.28.2",
     "lokijs": "1.5.12",
     "playwright": "^1.65.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }

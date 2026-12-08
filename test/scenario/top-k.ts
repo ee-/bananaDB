@@ -309,6 +309,16 @@ function makeBatch(rng: SeededRandom): WriteOp[] {
 function specialSteps(): Step[] {
   const pendingId = "a";
   return [
+    // Rank-K boundary ties: equal values enter only with a smaller key.
+    { direct: { kind: "insert", record: { id: "o15", status: "pending", amount: 0 } } },
+    { direct: { kind: "insert", record: { id: "o25", status: "pending", amount: 0 } } },
+    { direct: { kind: "insert", record: { id: 8, status: "pending", amount: 3 } } },
+    { direct: { kind: "insert", record: { id: "o9", status: "pending", amount: 3 } } },
+    { direct: { kind: "insert", record: { id: "x", status: "pending", amount: 4 } } },
+    { direct: { kind: "insert", record: { id: "y", status: "pending", amount: 0 } } },
+    { direct: { kind: "insert", record: { id: 5, status: "pending", amount: 0 } } },
+    { direct: { kind: "insert", record: { id: "o05", status: "pending", amount: 0 } } },
+    { direct: { kind: "insert", record: { id: "o12", status: "pending", amount: 0 } } },
     { direct: { kind: "update", id: pendingId, patch: { amount: 9 } } },
     { direct: { kind: "delete", id: pendingId } },
     { direct: { kind: "insert", record: { id: "top", status: "pending", amount: 9 } } },
@@ -601,4 +611,138 @@ export function runTopKDifferential(seed: number): TopKDifferentialSummary {
   if (topKStats.rebuilds === 0) throw new Error("top-K path never rebuilt");
   if (topKStats.fallbacks === 0) throw new Error("forced fallback never ran");
   return summary;
+}
+
+export interface TopKBoundarySummary {
+  readonly steps: number;
+  readonly rebuilds: number;
+  readonly skipped: number;
+}
+
+/**
+ * Asserts rank-K boundary behavior against full re-execution while counting
+ * cache rebuilds: below-K writes skip, entering/leaving/reordering rebuild.
+ */
+export function runTopKBoundaryProbe(seed: number): TopKBoundarySummary {
+  resetTopKStats();
+  setRangeIndexEnabled(true);
+  let steps = 0;
+  let skipped = 0;
+
+  const check = (
+    query: Query<RangeRow>,
+    deliveries: RangeRow[][],
+    label: string,
+    write: () => void,
+    expectRebuild: boolean,
+  ): void => {
+    const beforeRebuilds = topKStats.rebuilds;
+    const beforeDeliveries = deliveries.length;
+    write();
+    steps += 1;
+    const expected = expectRebuild ? 1 : 0;
+    const rebuilds = topKStats.rebuilds - beforeRebuilds;
+    if (rebuilds !== expected) {
+      mismatch(seed, steps, `${label} rebuilds`, expected, rebuilds);
+    }
+    const delivered = deliveries.length - beforeDeliveries;
+    if (delivered !== expected) {
+      mismatch(seed, steps, `${label} deliveries`, expected, delivered);
+    }
+    same(seed, steps, `${label} current`, query.exec(), deliveries.at(-1));
+    if (!expectRebuild) skipped += 1;
+  };
+
+  const descOrders = createDb().createCollection<RangeRow>(COLLECTION);
+  for (const row of [
+    { id: "b", status: "pending", amount: 10 },
+    { id: 1, status: "pending", amount: 10 },
+    { id: "a", status: "pending", amount: 10 },
+    { id: "c", status: "pending", amount: 5 },
+    { id: "d", status: "pending", amount: 1 },
+    { id: "paid", status: "done", amount: 99 },
+  ] as RangeRow[]) {
+    descOrders.insert(row);
+  }
+  const descQuery = descOrders
+    .where({ status: "pending" })
+    .orderBy("amount", "desc")
+    .limit(3);
+  const descDeliveries: RangeRow[][] = [];
+  const stopDesc = descQuery.subscribe((rows) => descDeliveries.push(rows));
+  same(seed, 0, "desc initial", descQuery.exec(), descDeliveries[0]);
+
+  check(descQuery, descDeliveries, "desc below value", () => {
+    descOrders.update("c", { amount: 4 });
+  }, false);
+  check(descQuery, descDeliveries, "desc equal larger key", () => {
+    descOrders.update("c", { amount: 10 });
+  }, false);
+  check(descQuery, descDeliveries, "desc equal smaller key", () => {
+    descOrders.insert({ id: "0", status: "pending", amount: 10 });
+  }, true);
+  check(descQuery, descDeliveries, "desc cached leaves", () => {
+    descOrders.update("a", { amount: 4 });
+  }, true);
+  check(descQuery, descDeliveries, "desc cached reorders", () => {
+    descOrders.update("0", { amount: 11 });
+  }, true);
+  check(descQuery, descDeliveries, "desc above value", () => {
+    descOrders.update("c", { amount: 11 });
+  }, true);
+  check(descQuery, descDeliveries, "desc equal numeric boundary", () => {
+    descOrders.update("d", { amount: 10 });
+  }, false);
+  check(descQuery, descDeliveries, "desc cached delete", () => {
+    descOrders.delete(1);
+  }, true);
+  stopDesc();
+
+  const ascOrders = createDb().createCollection<RangeRow>(COLLECTION);
+  for (const row of [
+    { id: "c", status: "pending", amount: 3 },
+    { id: "a", status: "pending", amount: 1 },
+    { id: "b", status: "pending", amount: 1 },
+    { id: 1, status: "pending", amount: 1 },
+    { id: "d", status: "pending", amount: 5 },
+  ] as RangeRow[]) {
+    ascOrders.insert(row);
+  }
+  const ascQuery = ascOrders
+    .where({ status: "pending" })
+    .orderBy("amount", "asc")
+    .limit(3);
+  const ascDeliveries: RangeRow[][] = [];
+  const stopAsc = ascQuery.subscribe((rows) => ascDeliveries.push(rows));
+  same(seed, 0, "asc initial", ascQuery.exec(), ascDeliveries[0]);
+
+  check(ascQuery, ascDeliveries, "asc below value", () => {
+    ascOrders.update("d", { amount: 4 });
+  }, false);
+  check(ascQuery, ascDeliveries, "asc equal smaller key", () => {
+    ascOrders.insert({ id: "a0", status: "pending", amount: 1 });
+  }, true);
+  check(ascQuery, ascDeliveries, "asc equal larger key", () => {
+    ascOrders.insert({ id: "b1", status: "pending", amount: 1 });
+  }, false);
+  check(ascQuery, ascDeliveries, "asc cached leaves", () => {
+    ascOrders.update("a", { amount: 9 });
+  }, true);
+  check(ascQuery, ascDeliveries, "asc non-cached below value", () => {
+    ascOrders.update("a", { amount: 0 });
+  }, true);
+  check(ascQuery, ascDeliveries, "asc cached delete", () => {
+    ascOrders.delete(1);
+  }, true);
+  check(ascQuery, ascDeliveries, "asc equal larger key boundary", () => {
+    ascOrders.update("c", { amount: 1 });
+  }, false);
+  stopAsc();
+  setRangeIndexEnabled(true);
+
+  const rebuilds = topKStats.rebuilds;
+  if (rebuilds !== steps - skipped) {
+    throw new Error(`expected ${steps - skipped} rebuilds, got ${rebuilds}`);
+  }
+  return { steps, rebuilds, skipped };
 }
