@@ -72,6 +72,11 @@ export class TopKSubscription implements IncrementalSubscription {
     topKStats.plans += 1;
   }
 
+  initial(): Row[] {
+    this.#rebuild();
+    return this.#currentRows();
+  }
+
   reset(rows: readonly Row[]): void {
     this.#keys = rows.map((row) => row.id as Key);
     this.#cached = new Set(this.#keys);

@@ -372,4 +372,48 @@ describe("top-K: incremental ordered results", () => {
 
     seen.unsubscribe();
   });
+
+  it("seeds the initial delivery from the sorted index with ties and duplicates", () => {
+    resetTopKStats();
+    setRangeIndexEnabled(true);
+    const db = createDb();
+    const orders = db.createCollection<Order>("orders");
+    orders.insert({ id: "a", status: "pending", amount: 10 });
+    orders.insert({ id: "b", status: "pending", amount: 10 });
+    orders.insert({ id: 1, status: "pending", amount: 10 });
+    orders.insert({ id: "c", status: "pending", amount: 5 });
+    orders.insert({ id: "d", status: "pending", amount: 5 });
+    orders.insert({ id: "e", status: "done", amount: 7 });
+
+    const queries = [
+      orders.where({ status: "pending" }).orderBy("amount", "asc").limit(4),
+      orders.where({ status: "pending" }).orderBy("amount", "desc").limit(4),
+      orders
+        .where({ status: "pending" })
+        .range("amount", { gte: 5, lte: 10 })
+        .orderBy("amount", "desc")
+        .limit(3),
+      orders.where({ status: "done" }).orderBy("amount", "asc").limit(2),
+    ];
+
+    for (const query of queries) {
+      const seen = watch(query);
+      assert.deepEqual(seen.rows[0], query.exec());
+      seen.unsubscribe();
+    }
+    assert.ok(topKStats.plans >= queries.length);
+  });
+
+  it("seeds an empty initial delivery from the index", () => {
+    resetTopKStats();
+    const db = createDb();
+    const orders = db.createCollection<Order>("orders");
+    const query = orders.where({}).orderBy("amount", "asc").limit(5);
+    const seen = watch(query);
+
+    assert.equal(topKStats.plans, 1);
+    assert.deepEqual(seen.rows[0], []);
+    assert.deepEqual(seen.rows[0], query.exec());
+    seen.unsubscribe();
+  });
 });
