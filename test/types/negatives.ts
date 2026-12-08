@@ -195,6 +195,24 @@ interface OptionalScalarRow {
 }
 
 const version: number = db.version;
+const inspection = db.inspect();
+const inspectedCollectionCount: number = inspection.collections.length;
+const inspectedMode: "incremental" | "full" = inspection.subscriptions[0]!.mode;
+const inspectedReason: string | null = inspection.subscriptions[0]!.reason;
+const inspectedLimit: number | null = inspection.subscriptions[0]!.limit;
+void version;
+void inspectedCollectionCount;
+void inspectedMode;
+void inspectedReason;
+void inspectedLimit;
+
+// @ts-expect-error inspection collections are read-only
+inspection.collections.push({ name: "extra", rows: 0 });
+
+// @ts-expect-error subscription mode is a closed union
+const partialMode: "partial" = inspection.subscriptions[0]!.mode;
+void partialMode;
+
 const runBatch = (tx: Transaction): number =>
   tx.collection<Order>("orders").where({ status: "open" }).count();
 const batched: number = db.batch(runBatch);

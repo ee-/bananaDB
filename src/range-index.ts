@@ -89,6 +89,16 @@ export class RangeIndex {
     this.#field = field;
   }
 
+  /** Whether the index has been built; inspection never forces a build. */
+  get built(): boolean {
+    return this.#built;
+  }
+
+  /** Entry count of a built index; zero until the first build. */
+  get size(): number {
+    return this.#keys.length;
+  }
+
   ensureBuilt(rows: RowMap): void {
     if (this.#built) return;
     this.#build(rows);

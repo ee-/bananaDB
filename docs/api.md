@@ -33,6 +33,42 @@ This document specifies the synchronous in-memory API exported from `@ee-/banana
 - `importSnapshot` is not allowed inside `db.batch`.
 - Index declarations are derived data and are not serialized. Call `collection.createIndex(fields)` again after import when needed; a duplicate declaration is a no-op.
 
+## Inspection
+
+`db.inspect()` returns a plain-data description of committed state: row counts per collection, range and equality index state, and every active subscription's delivery mode. It is a read-only snapshot: it never builds a lazy range index, changes rows, or interrupts subscription delivery. The result contains only strings, numbers, booleans, `null`, arrays, and plain objects.
+
+```ts
+{
+  collections: [{ name: "orders", rows: 2 }],
+  rangeIndexes: [{ collection: "orders", field: "amount", built: true, entries: 2 }],
+  equalityIndexes: [{ collection: "orders", fields: ["status"] }],
+  subscriptions: [{
+    collection: "orders",
+    mode: "incremental",
+    reason: null,
+    orderBy: { field: "amount", direction: "asc" },
+    limit: 2
+  }]
+}
+```
+
+- `collections` lists every collection with its current row count.
+- `rangeIndexes` lists each materialized ordered-field index. `built` is `false` until first use, and `entries` only counts rows carrying the field in a built index, so inspecting cannot force a build.
+- `equalityIndexes` lists the field tuples passed to `createIndex`.
+- `subscriptions` lists only active subscriptions; unsubscribing removes the entry. `orderBy` is `null` when the query has no ordering, and `limit` is `null` when none is set.
+- `mode` is `"incremental"` only while the subscription is maintaining its result from the shared index. A top-K subscription that permanently falls back to full re-execution reports `"full"` and the reason.
+
+| `reason` | Meaning |
+| --- | --- |
+| `"no orderBy"` | The query has no ordered top-K shape. |
+| `"no limit"` | The query has no `limit`, or its limit is `0`. |
+| `"no index access"` | The query is not bound to a collection. |
+| `"cursor query"` | The query uses an `after` cursor. |
+| `"range index disabled"` | The ordered-field index is switched off. |
+| `"missing sort field"` | A row lacked the `orderBy` field at subscribe time, or a later write introduced one, so the subscription permanently falls back. |
+| `"incremental top-K not supported"` | The database host does not offer incremental delivery. |
+| `"subscription setup failed"` | Building the incremental state threw; delivery continues by full re-execution. |
+
 ## Records, keys, and boundary copies
 
 - Records are plain objects with own enumerable string keys and scalar values: `string`, finite `number`, `boolean`, or `null`.

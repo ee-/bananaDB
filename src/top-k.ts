@@ -84,6 +84,15 @@ export class TopKSubscription implements IncrementalSubscription {
     this.#refreshBoundary();
   }
 
+  describe(): {
+    readonly mode: "incremental" | "full";
+    readonly reason: string | null;
+  } {
+    if (!this.#supported) return { mode: "full", reason: "missing sort field" };
+    if (!isRangeIndexEnabled()) return { mode: "full", reason: "range index disabled" };
+    return { mode: "incremental", reason: null };
+  }
+
   update(changes: CommitChanges): Row[] | undefined {
     if (!this.#supported) {
       topKStats.fallbacks += 1;

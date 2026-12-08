@@ -9,7 +9,7 @@ import {
 } from "./range-index.js";
 import type { QuerySubscriptionHost } from "./subscription.js";
 import { TopKSubscription } from "./top-k.js";
-import type { Key, Query, Range, Row, Scalar } from "./types.js";
+import type { Key, Query, Range, Row, Scalar, SubscriptionInspection } from "./types.js";
 import { copyRecord, isScalar, snapshotConditions, validateKey } from "./validate.js";
 
 type RecordSource = () => Iterable<readonly [Key, Row]>;
@@ -149,19 +149,48 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
       throw new Error("This query cannot be subscribed to");
     }
     let incremental: TopKSubscription | undefined;
+    let reason: string | null = null;
     if (host.supportsIncrementalTopK === true) {
       try {
         incremental = this.#createIncrementalSubscription();
       } catch {
-        incremental = undefined;
+        reason = "subscription setup failed";
       }
+      if (incremental === undefined && reason === null) {
+        reason = this.#fallbackReason();
+      }
+    } else {
+      reason = "incremental top-K not supported";
     }
+    const order = this.#order;
+    const description: SubscriptionInspection = {
+      collection: this.#indexAccess?.name ?? "",
+      mode: incremental === undefined ? "full" : "incremental",
+      reason,
+      orderBy:
+        order === undefined
+          ? null
+          : { field: order.field, direction: order.direction },
+      limit: this.#limit ?? null,
+    };
     return host.subscribe(
       () => this.exec() as unknown as Row[],
       (rows) => listener(rows as unknown as T[]),
       onError,
       incremental,
+      description,
     );
+  }
+
+  /** Why this query cannot use incremental top-K delivery. */
+  #fallbackReason(): string {
+    if (this.#order === undefined) return "no orderBy";
+    const limit = this.#limit;
+    if (limit === undefined || limit < 1) return "no limit";
+    if (this.#indexAccess === undefined) return "no index access";
+    if (this.#cursor !== undefined) return "cursor query";
+    if (!isRangeIndexEnabled()) return "range index disabled";
+    return "missing sort field";
   }
 
   #createIncrementalSubscription(): TopKSubscription | undefined {
