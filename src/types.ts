@@ -81,12 +81,49 @@ export interface Snapshot {
   readonly collections: readonly SnapshotCollection[];
 }
 
+export interface CollectionInspection {
+  readonly name: string;
+  readonly rows: number;
+}
+
+export interface RangeIndexInspection {
+  readonly collection: string;
+  readonly field: string;
+  readonly built: boolean;
+  readonly entries: number;
+}
+
+export interface EqualityIndexInspection {
+  readonly collection: string;
+  readonly fields: readonly string[];
+}
+
+export interface SubscriptionInspection {
+  readonly collection: string;
+  readonly mode: "incremental" | "full";
+  readonly reason: string | null;
+  readonly orderBy: {
+    readonly field: string;
+    readonly direction: "asc" | "desc";
+  } | null;
+  readonly limit: number | null;
+}
+
+/** Plain-data description of committed state, indexes, and subscriptions. */
+export interface DatabaseInspection {
+  readonly collections: readonly CollectionInspection[];
+  readonly rangeIndexes: readonly RangeIndexInspection[];
+  readonly equalityIndexes: readonly EqualityIndexInspection[];
+  readonly subscriptions: readonly SubscriptionInspection[];
+}
+
 export interface Database {
   createCollection<T extends CollectionRecord<T>>(name: string): Collection<T>;
   collection<T extends CollectionRecord<T>>(name: string): Collection<T>;
   readonly version: number;
   snapshot(): Snapshot;
   importSnapshot(snapshot: Snapshot): void;
+  inspect(): DatabaseInspection;
   batch<R>(fn: (tx: Transaction) => R): R;
   onCommit(listener: (commit: CommitEvent) => void): () => void;
 }

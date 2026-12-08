@@ -1,6 +1,6 @@
 import { rowsEqual, type CommitChanges } from "./internal.js";
 import { consumeThenable, isThenable } from "./thenable.js";
-import type { Row } from "./types.js";
+import type { Row, SubscriptionInspection } from "./types.js";
 import { copyRecord } from "./validate.js";
 
 /** Optional incremental delivery for supported ordered top-K queries. */
@@ -9,6 +9,11 @@ export interface IncrementalSubscription {
   initial?(): Row[];
   reset(rows: readonly Row[]): void;
   update(changes: CommitChanges): Row[] | undefined;
+  /** Current delivery mode, after any permanent runtime fallback. */
+  describe?(): {
+    readonly mode: "incremental" | "full";
+    readonly reason: string | null;
+  };
 }
 
 /** A query can be subscribed only when it is bound to a database. */
@@ -19,6 +24,7 @@ export interface QuerySubscriptionHost {
     listener: (rows: Row[]) => void,
     onError?: (error: unknown) => void,
     incremental?: IncrementalSubscription,
+    description?: SubscriptionInspection,
   ): () => void;
 }
 
@@ -29,6 +35,7 @@ interface Subscription {
   listener: ((rows: Row[]) => void) | undefined;
   onError: ((error: unknown) => void) | undefined;
   lastResult: Row[] | undefined;
+  description: SubscriptionInspection | undefined;
 }
 
 interface PendingNotification {
@@ -71,6 +78,7 @@ export class SubscriptionStore implements QuerySubscriptionHost {
     listener: (rows: Row[]) => void,
     onError?: (error: unknown) => void,
     incremental?: IncrementalSubscription,
+    description?: SubscriptionInspection,
   ): () => void {
     if (typeof listener !== "function") {
       throw new Error("Subscription listener must be a function");
@@ -87,6 +95,7 @@ export class SubscriptionStore implements QuerySubscriptionHost {
       listener,
       onError,
       lastResult: initial,
+      description,
     };
     incremental?.reset(initial);
     this.#subscriptions.add(subscription);
@@ -121,6 +130,30 @@ export class SubscriptionStore implements QuerySubscriptionHost {
     subscription.listener = undefined;
     subscription.onError = undefined;
     subscription.lastResult = undefined;
+    subscription.description = undefined;
+  }
+
+  /** Plain-data snapshot of active subscription delivery modes. */
+  inspect(): SubscriptionInspection[] {
+    const result: SubscriptionInspection[] = [];
+    for (const subscription of this.#subscriptions) {
+      if (!subscription.active) continue;
+      const description = subscription.description;
+      if (description === undefined) continue;
+      const live = subscription.incremental?.describe?.();
+      const orderBy = description.orderBy;
+      result.push({
+        collection: description.collection,
+        mode: live?.mode ?? description.mode,
+        reason: live?.reason ?? description.reason,
+        orderBy:
+          orderBy === null
+            ? null
+            : { field: orderBy.field, direction: orderBy.direction },
+        limit: description.limit,
+      });
+    }
+    return result;
   }
 
   /**
