@@ -664,3 +664,33 @@ test("creates an incremental top-K plan without scanning rows again", () => {
   assert.equal(index.entryCount(rows), 2);
   unsubscribe();
 });
+
+test("count and exists do not copy matched rows, while exec does", () => {
+  // A Proxy observes whether the query reads row properties; a plain object would not reveal copies.
+  let ownKeysCalls = 0;
+  let getCalls = 0;
+  const proxy = new Proxy<Row>(
+    { id: "a", status: "open" },
+    {
+      ownKeys(target) {
+        ownKeysCalls += 1;
+        return Reflect.ownKeys(target);
+      },
+      get(target, property, receiver) {
+        getCalls += 1;
+        return Reflect.get(target, property, receiver);
+      },
+    },
+  );
+  const query = new QueryImpl<Row>(function* () {
+    yield ["a", proxy] as const;
+  });
+
+  assert.equal(query.count(), 1);
+  assert.equal(query.exists(), true);
+  assert.equal(ownKeysCalls, 0);
+  assert.equal(getCalls, 0);
+
+  assert.deepEqual(query.exec(), [{ id: "a", status: "open" }]);
+  assert.ok(ownKeysCalls > 0 || getCalls > 0);
+});
