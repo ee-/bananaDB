@@ -127,6 +127,7 @@ const paged: Query<Order> = orders
 void paged;
 orders.where({}).orderBy("amount", "asc").after(null, 1);
 orders.where({}).orderBy("amount", "asc").after(true, "a");
+orders.where({}).orderBy("amount", "asc").after(undefined, 1);
 
 // @ts-expect-error cursor value must be a scalar
 orders.where({}).orderBy("amount", "asc").after({ amount: 1 }, "a");
