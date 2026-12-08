@@ -90,6 +90,11 @@ The `Query<T>` interface is exported for annotating reusable queries and `Range<
 - `query.limit(n)` keeps at most a non-negative safe integer count after filtering and ordering.
 - `query.exec()` reads current collection state and returns fresh record copies. Queries can be reused and derived.
 
+### Counting and existence (`count`, `exists`)
+
+- `query.count()` returns how many records `exec()` would return for the same query, including `where`, `range`, `orderBy`, and `limit`. It allocates no record copies and does not sort, so ordering has no effect on the result.
+- `query.exists()` returns `count() > 0` and stops at the first matching record. With `limit(0)`, `count()` returns `0` and `exists()` returns `false`.
+
 ## Subscriptions (`query.subscribe`)
 
 `query.subscribe(listener, onError?)` returns an idempotent unsubscribe function:

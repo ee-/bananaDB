@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createDb, type Key, type Query, type Scalar } from "../../src/index.js";
+import { QueryImpl } from "../../src/query.js";
+import { copyStats } from "../../src/validate.js";
 
 type Row = { readonly id: Key; [field: string]: Scalar };
 
@@ -276,4 +278,105 @@ test("read own properties for __proto__ and constructor", () => {
     keys(rows.where({}).orderBy("constructor", "asc").exec()),
     ["noConstructor", "noProto", "otherProto", "withProto", "withConstructor"],
   );
+});
+
+function seededRows() {
+  const rows = newRows();
+  rows.insert({ id: "a", status: "open", amount: 3 });
+  rows.insert({ id: "b", status: "open", amount: 3 });
+  rows.insert({ id: "c", status: "paid", amount: 1 });
+  rows.insert({ id: "d", status: "open", amount: 2 });
+  rows.insert({ id: "e", status: "open", amount: 3 });
+  rows.insert({ id: "f", amount: 2 });
+  rows.createIndex(["status"]);
+  return rows;
+}
+
+function queryShapes(rows: ReturnType<typeof newRows>): Query<Row>[] {
+  return [
+    rows.where({}),
+    rows.where({ status: "open" }),
+    rows.where({ status: "open", amount: 3 }),
+    rows.where({ status: "open" }).where({ status: "paid" }),
+    rows.where({ status: "missing" }),
+    rows.range("amount", { gte: 2 }),
+    rows.range("amount", { gt: 1, lt: 3 }),
+    rows.range("amount", { gt: 10 }),
+    rows.range("amount", { gte: 2 }).orderBy("amount", "asc"),
+    rows.where({ status: "open" }).range("amount", { gte: 2 }),
+    rows.where({ status: "open" }).orderBy("amount", "desc"),
+    rows.where({}).orderBy("amount", "asc"),
+    rows.where({}).limit(2),
+    rows.where({ status: "open" }).limit(2),
+    rows.where({ status: "open" }).orderBy("amount", "asc").limit(2),
+    rows.where({ status: "open" }).limit(0),
+    rows.where({}).orderBy("amount", "asc").limit(0),
+  ];
+}
+
+test("count equals exec length for every query shape", () => {
+  const rows = seededRows();
+  for (const query of queryShapes(rows)) {
+    assert.equal(query.count(), query.exec().length);
+  }
+
+  const empty = newRows();
+  assert.equal(empty.where({}).count(), 0);
+  assert.equal(empty.where({}).orderBy("value", "asc").limit(2).count(), 0);
+  assert.equal(empty.where({}).exists(), false);
+});
+
+test("exists agrees with count, including an empty limit", () => {
+  const rows = seededRows();
+  for (const query of queryShapes(rows)) {
+    assert.equal(query.exists(), query.count() > 0);
+  }
+  assert.equal(rows.where({ status: "open" }).limit(0).count(), 0);
+  assert.equal(rows.where({ status: "open" }).limit(0).exists(), false);
+});
+
+test("count and exists allocate no record copies", () => {
+  const rows = seededRows();
+  const queries = queryShapes(rows);
+
+  copyStats.records = 0;
+  for (const query of queries) {
+    query.count();
+    query.exists();
+  }
+  const readCopies = copyStats.records;
+
+  copyStats.records = 0;
+  rows.where({}).exec();
+  const execCopies = copyStats.records;
+
+  assert.equal(readCopies, 0);
+  assert.ok(execCopies > 0);
+});
+
+test("exists stops at the first matching record", () => {
+  const entries: Array<readonly [Key, Row]> = [
+    ["a", { id: "a", status: "paid" }],
+    ["b", { id: "b", status: "open" }],
+    ["c", { id: "c", status: "open" }],
+  ];
+  let visited = 0;
+  const source = function* (): Iterable<readonly [Key, Row]> {
+    for (const entry of entries) {
+      visited += 1;
+      yield entry;
+    }
+  };
+
+  const query = new QueryImpl<Row>(source).where({ status: "open" });
+  assert.equal(query.exists(), true);
+  assert.equal(visited, 2);
+
+  visited = 0;
+  assert.equal(query.limit(0).exists(), false);
+  assert.equal(visited, 0);
+
+  visited = 0;
+  assert.equal(new QueryImpl<Row>(source).where({ status: "missing" }).exists(), false);
+  assert.equal(visited, 3);
 });

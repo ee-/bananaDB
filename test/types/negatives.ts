@@ -70,6 +70,13 @@ const query: Query<Order> = orders
   .orderBy("amount", "desc")
   .limit(10);
 const queried: Order[] = query.exec();
+const queryCount: number = query.count();
+const queryExists: boolean = query.exists();
+void queryCount;
+void queryExists;
+
+// @ts-expect-error count takes no arguments
+query.count(1);
 const unsubscribe: () => void = query.subscribe(
   (rows: Order[]) => {
     void rows;
@@ -171,7 +178,7 @@ interface OptionalScalarRow {
 
 const version: number = db.version;
 const runBatch = (tx: Transaction): number =>
-  tx.collection<Order>("orders").where({ status: "open" }).exec().length;
+  tx.collection<Order>("orders").where({ status: "open" }).count();
 const batched: number = db.batch(runBatch);
 db.batch((tx) => {
   const txOrders = tx.collection<Order>("orders");
