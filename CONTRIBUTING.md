@@ -19,6 +19,8 @@ npm install
 | `npm run test:acceptance` | `node:test` acceptance suite (`tsx`) |
 | `npm run test:browser` | `esbuild` + Playwright Chromium run |
 | `npm run test:react` | React hook checks in Playwright Chromium |
+| `npm run test:demo` | Static leaderboard demo checks in Playwright Chromium |
+| `npm run build:demo` | Rebuild the static leaderboard demo bundle |
 | `npm run test:offline` | Build + Playwright Chromium offline suite |
 | `npm run test:fault` | Seeded interruption, quota, and corruption scenarios only |
 | `npm run test:upgrade` | Real v1 fixture migration, recovery, and downgrade checks |
