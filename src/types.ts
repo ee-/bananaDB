@@ -21,6 +21,8 @@ export interface Query<T> {
   orderBy(field: keyof T, direction: "asc" | "desc"): Query<T>;
   limit(n: number): Query<T>;
   exec(): T[];
+  count(): number;
+  exists(): boolean;
   subscribe(
     listener: (rows: T[]) => void,
     onError?: (error: unknown) => void,
@@ -62,9 +64,28 @@ export interface CommitEvent {
   readonly collections: ReadonlyMap<string, CollectionDelta>;
 }
 
+/** One collection's plain-data records, in insertion order. */
+export interface SnapshotCollection {
+  readonly name: string;
+  readonly records: readonly Row[];
+}
+
+/**
+ * Versioned plain-data state of every collection, safe for JSON,
+ * `structuredClone`, and `postMessage`.
+ */
+export interface Snapshot {
+  readonly format: "bananadb-snapshot";
+  readonly formatVersion: number;
+  readonly collections: readonly SnapshotCollection[];
+}
+
 export interface Database {
   createCollection<T extends CollectionRecord<T>>(name: string): Collection<T>;
+  collection<T extends CollectionRecord<T>>(name: string): Collection<T>;
   readonly version: number;
+  snapshot(): Snapshot;
+  importSnapshot(snapshot: Snapshot): void;
   batch<R>(fn: (tx: Transaction) => R): R;
   onCommit(listener: (commit: CommitEvent) => void): () => void;
 }

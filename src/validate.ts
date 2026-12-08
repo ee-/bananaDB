@@ -25,7 +25,7 @@ export function duplicateKeyError(collection: string, id: Key): Error {
   );
 }
 
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
+export function isPlainRecord(value: unknown): value is Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return false;
   }
@@ -149,7 +149,12 @@ export function snapshotBounds(bounds: unknown): Row {
   return snapshot;
 }
 
+export const copyStats = {
+  records: 0,
+};
+
 export function copyRecord(record: Row): Row {
+  copyStats.records += 1;
   // Validation guaranteed flat scalar values, so a shallow spread has no
   // aliasing. Spread defines own data properties, keeping an own "__proto__"
   // key ordinary data, and it is far cheaper than an entries round-trip.

@@ -51,6 +51,8 @@ try {
     "dist/index.d.ts",
     "dist/offline/index.js",
     "dist/offline/index.d.ts",
+    "dist/react.js",
+    "dist/react.d.ts",
   ]) {
     if (!packedPaths.has(required)) {
       throw new Error(`Tarball is missing ${required}`);
@@ -442,7 +444,8 @@ export {};
     }
     for (const match of text.matchAll(/\bfrom\s+["']([^"']+)["']/g)) {
       const specifier = match[1];
-      if (!specifier.startsWith(".")) {
+      const optionalReactEntry = relative(installedDirectory, file) === "dist/react.js";
+      if (!specifier.startsWith(".") && !(optionalReactEntry && specifier === "react")) {
         throw new Error(`${relative(installedDirectory, file)} has bare import ${specifier}`);
       }
     }
