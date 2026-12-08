@@ -149,7 +149,12 @@ export function snapshotBounds(bounds: unknown): Row {
   return snapshot;
 }
 
+export const copyStats = {
+  records: 0,
+};
+
 export function copyRecord(record: Row): Row {
+  copyStats.records += 1;
   // The input has already been validated as flat scalars, so a shallow copy has no aliasing.
   return Object.fromEntries(Object.entries(record));
 }
