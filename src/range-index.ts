@@ -73,8 +73,8 @@ export function snapshotRange(field: string, bounds: unknown): RangePredicate {
  * matches a missing field. Entries use the v0.1 field order and break ties by
  * key ascending, matching `orderBy`.
  *
- * Positions are indexes into the parallel arrays; `select` returns a half-open
- * window and `iterate` yields positions so reads do not allocate per entry.
+ * Positions are indexes into the parallel arrays; `iterate` yields positions so
+ * reads do not allocate per entry.
  *
  * shortcut: sorted-array insert/delete is O(n); upgrade to a tree if indexed
  * field updates dominate a workload.
@@ -146,25 +146,6 @@ export class RangeIndex {
 
   keyAt(position: number): Key {
     return this.#keys[position]!;
-  }
-
-  valueAt(position: number): Scalar {
-    return this.#values[position]!;
-  }
-
-  /**
-   * Half-open `[start, end)` window of positions whose value satisfies both
-   * bounds, in ascending field order.
-   */
-  select(
-    rows: RowMap,
-    lower: RangeBound | undefined,
-    upper: RangeBound | undefined,
-  ): readonly [number, number] {
-    this.ensureBuilt(rows);
-    const start = lower === undefined ? 0 : this.#lowerBound(lower);
-    const end = upper === undefined ? this.#keys.length : this.#upperBound(upper);
-    return start >= end ? [start, start] : [start, end];
   }
 
   /**
