@@ -179,13 +179,12 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
       return undefined;
     }
     const rows = access.rows();
-    for (const row of rows.values()) {
-      if (!hasField(row, order.field)) return undefined;
-    }
+    const index = access.index(order.field);
+    if (index.entryCount(rows) !== rows.size) return undefined;
     return new TopKSubscription({
       name: access.name,
       rows: access.rows,
-      index: access.index(order.field),
+      index,
       field: order.field,
       direction: order.direction,
       limit,
