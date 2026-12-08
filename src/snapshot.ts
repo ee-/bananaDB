@@ -37,7 +37,6 @@ function invalid(message: string): never {
  */
 export function readSnapshot(value: unknown): Map<string, RowMap> {
   if (!isPlainRecord(value)) invalid("expected a plain object");
-  assertKnownFields(value, SNAPSHOT_KEYS, "snapshot");
   if (value.format !== SNAPSHOT_FORMAT) {
     invalid(`expected format "${SNAPSHOT_FORMAT}"`);
   }
@@ -54,6 +53,9 @@ export function readSnapshot(value: unknown): Map<string, RowMap> {
       `Snapshot format version ${version} is newer than supported version ${SNAPSHOT_FORMAT_VERSION}`,
     );
   }
+  // A newer version may legitimately add envelope fields, so this check runs
+  // only for versions this reader understands.
+  assertKnownFields(value, SNAPSHOT_KEYS, "snapshot");
   if (!Array.isArray(value.collections)) {
     invalid('"collections" must be an array');
   }

@@ -26,9 +26,8 @@ All notable changes to bananaDB are recorded here. The format follows
 
 ### Changed
 
-- Records are copied with object spread on write and read boundaries instead
-  of an entries round trip, lowering retained heap without changing stored or
-  returned values.
+- Boundary reads copy records with object spread instead of an entries round
+  trip, lowering retained heap without changing returned values.
 - Large batch commits rebuild a built range index in one pass instead of
   splicing per changed row above the 1,024-row threshold. See
   `bench/BATCH-INDEX.md`.

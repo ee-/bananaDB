@@ -99,6 +99,19 @@ test("rejects unknown snapshot fields instead of guessing", () => {
   );
 });
 
+test("a newer version with an extra field reports the version first", () => {
+  const snapshot = seeded().db.snapshot() as Any;
+  snapshot.formatVersion = 2;
+  snapshot.shipped = true;
+  const target = createDb();
+
+  assert.throws(
+    () => target.importSnapshot(snapshot),
+    /format version 2 is newer than supported version 1/,
+  );
+  assert.deepEqual(target.snapshot().collections, []);
+});
+
 test("rejects a newer snapshot format and leaves the database empty", () => {
   const snapshot = seeded().db.snapshot();
   (snapshot as Any).formatVersion = 2;
