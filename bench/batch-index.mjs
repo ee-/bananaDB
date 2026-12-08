@@ -4,8 +4,10 @@
 //
 // Two measurements per size:
 //   maintenance  one applyDelta splice per changed row vs one rebuild pass
-//   commit       end-to-end db.batch update+insert time with the index present
+//   commit       end-to-end db.batch time for the same `count` changed rows
 // The incremental/rebuild crossover is the threshold used by database.ts.
+// Each commit changes exactly `count` rows (updates only), matching the
+// `deltas.size` the rebuild threshold compares.
 import { createDb } from "../dist/index.js";
 import { RangeIndex } from "../dist/range-index.js";
 
@@ -97,7 +99,6 @@ function measureCommit(rows, ids) {
     for (const row of rows.values()) target.insert(row);
   });
   table.range("amount", { gte: 0 }).orderBy("amount", "asc").exec();
-  let serial = 0;
   for (const count of BATCHES.filter((value) => value <= ids.length)) {
     const changed = targets(ids, count);
     const times = [];
@@ -108,9 +109,6 @@ function measureCommit(rows, ids) {
         const target = tx.collection("orders");
         for (let k = 0; k < count; k += 1) {
           target.update(changed[k], { amount: amounts[k] });
-        }
-        for (let k = 0; k < count; k += 1) {
-          target.insert({ id: `new-${serial}`, amount: 100000 + serial++ });
         }
       });
       if (rep > 0) times.push(performance.now() - start);

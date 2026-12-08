@@ -4,7 +4,9 @@
   <img alt="bananaDB" src="https://raw.githubusercontent.com/ee-/bananaDB/main/docs/assets/logo-light.svg" width="210" height="44" />
 </picture>
 
-**bananaDB** is an 8.6 KiB, zero-dependency JavaScript database with live queries, atomic multi-collection batches, boundary copies, and optional IndexedDB persistence. A live top-50 query over 100,000 rows takes 0.008 ms per update on an Apple M5 Max (Node v22, median of five fresh processes; [bench/COMPARE.md](https://github.com/ee-/bananaDB/blob/main/bench/COMPARE.md)).
+**bananaDB** is an 8.6 KiB, zero-dependency JavaScript database with live queries, atomic multi-collection batches, boundary copies, and optional IndexedDB persistence.
+
+The ordered top-50 write gate over 100,000 rows, worst-case updates targeting current top rows, records pooled p50 **0.0650 ms** and p99 **0.1052 ms**, **34.9 MiB** retained heap after subscription, and an **8.6 KiB (8,775 B)** gzipped core. Apple M5 Max, Node v22, five fresh processes; see [bench/TOP50.md](https://github.com/ee-/bananaDB/blob/main/bench/TOP50.md).
 
 Each `createDb()` returns an isolated, disposable in-memory store: synchronous, no global state, no `eval`, no Node built-ins. Runs in browsers (including MV3 extensions and webviews) and Node.js 20+.
 
@@ -37,7 +39,7 @@ The listener runs synchronously with the current result, then only when the top 
 
 ## Fast where it counts
 
-Live top-50 query over 100,000 rows, one update at a time. Median of five fresh Node v22 processes on an Apple M5 Max:
+Cross-library comparison over a live top-50 query on 100,000 rows with random targets, one update at a time. Median of five fresh Node v22 processes on an Apple M5 Max. These are the comparison workload's numbers, not the ordered top-50 gate above; see [bench/COMPARE.md](https://github.com/ee-/bananaDB/blob/main/bench/COMPARE.md).
 
 | Library | Update (p50) | Cold start | Heap | Gzip |
 | --- | ---: | ---: | ---: | ---: |

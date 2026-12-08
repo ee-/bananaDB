@@ -32,6 +32,9 @@ npm install
 | `npm run test:rehearsal` | Real offline app: edit, kill, takeover, backup, and restore |
 | `npm run bench:release` | Five-round Node and browser release benchmark |
 | `npm run bench:top50` | Five-round incremental ordered top-50 benchmark |
+| `npm run bench:compare` | Cross-library live top-50 comparison |
+| `npm run bench:range` | Range-index read, write, and memory report |
+| `npm run bench:batch-index` | Batch commit cost and range-index rebuild threshold evidence |
 
 Targeted differential test runs:
 

@@ -1,0 +1,501 @@
+{
+  "maintenance": [
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 1,
+      "spliceMs": 0.0009580000000006805,
+      "rebuildMs": 0.11766700000000085
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 4,
+      "spliceMs": 0.003208000000000766,
+      "rebuildMs": 0.06629200000000068
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 8,
+      "spliceMs": 0.0038330000000001974,
+      "rebuildMs": 0.06566600000000022
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 16,
+      "spliceMs": 0.007708000000000936,
+      "rebuildMs": 0.0694170000000014
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 32,
+      "spliceMs": 0.015374999999998806,
+      "rebuildMs": 0.06612499999999955
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 64,
+      "spliceMs": 0.03066599999999653,
+      "rebuildMs": 0.06641700000000128
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 128,
+      "spliceMs": 0.04587500000000233,
+      "rebuildMs": 0.06654199999999832
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 256,
+      "spliceMs": 0.09583299999999895,
+      "rebuildMs": 0.0679579999999973
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 512,
+      "spliceMs": 0.18312500000000398,
+      "rebuildMs": 0.06704200000000071
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 1000,
+      "spliceMs": 0.3470000000000013,
+      "rebuildMs": 0.06883299999999792
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 1,
+      "spliceMs": 0.003457999999994854,
+      "rebuildMs": 0.8205829999999992
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 4,
+      "spliceMs": 0.009000000000000341,
+      "rebuildMs": 0.8056669999999997
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 8,
+      "spliceMs": 0.01850000000001728,
+      "rebuildMs": 0.816332999999986
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 16,
+      "spliceMs": 0.035375000000016144,
+      "rebuildMs": 0.7992089999999905
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 32,
+      "spliceMs": 0.07079100000001404,
+      "rebuildMs": 0.8089999999999975
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 64,
+      "spliceMs": 0.11795799999998735,
+      "rebuildMs": 0.78125
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 128,
+      "spliceMs": 0.2359580000000392,
+      "rebuildMs": 0.7705409999999802
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 256,
+      "spliceMs": 0.4824169999999981,
+      "rebuildMs": 0.7581250000000068
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 512,
+      "spliceMs": 0.9509580000000142,
+      "rebuildMs": 0.7901249999999891
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 1000,
+      "spliceMs": 1.9335829999999987,
+      "rebuildMs": 0.7814169999999763
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 1024,
+      "spliceMs": 1.9105420000000208,
+      "rebuildMs": 0.7497079999999983
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 2048,
+      "spliceMs": 3.8097080000000005,
+      "rebuildMs": 0.7729999999999677
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 4096,
+      "spliceMs": 8.040124999999989,
+      "rebuildMs": 0.8017090000000167
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 8192,
+      "spliceMs": 15.536333999999954,
+      "rebuildMs": 0.7331249999999727
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 1,
+      "spliceMs": 0.013584000000037122,
+      "rebuildMs": 5.347167000000013
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 4,
+      "spliceMs": 0.04800000000000182,
+      "rebuildMs": 5.317125000000033
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 8,
+      "spliceMs": 0.10083400000007714,
+      "rebuildMs": 5.243874999999889
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 16,
+      "spliceMs": 0.20129099999985556,
+      "rebuildMs": 5.261624999999867
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 32,
+      "spliceMs": 0.38991600000008475,
+      "rebuildMs": 5.248000000000047
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 64,
+      "spliceMs": 0.7816669999999704,
+      "rebuildMs": 4.970833999999968
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 128,
+      "spliceMs": 1.5597499999998945,
+      "rebuildMs": 5.008499999999913
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 256,
+      "spliceMs": 3.1437909999999647,
+      "rebuildMs": 5.051249999999982
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 512,
+      "spliceMs": 6.23108400000001,
+      "rebuildMs": 5.040208999999777
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 1000,
+      "spliceMs": 12.103207999999995,
+      "rebuildMs": 4.875542000000223
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 1024,
+      "spliceMs": 12.452208999999584,
+      "rebuildMs": 4.964624999999614
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 2048,
+      "spliceMs": 24.741250000000036,
+      "rebuildMs": 4.920374999999694
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 4096,
+      "spliceMs": 49.83720799999992,
+      "rebuildMs": 4.937917000000198
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 8192,
+      "spliceMs": 99.41937499999995,
+      "rebuildMs": 4.953415999999834
+    }
+  ],
+  "commits": [
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 1,
+      "commitMs": 0.006999999999997897
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 4,
+      "commitMs": 0.01595899999999517
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 8,
+      "commitMs": 0.01737500000000125
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 16,
+      "commitMs": 0.02945900000000279
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 32,
+      "commitMs": 0.05287500000000023
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 64,
+      "commitMs": 0.09829099999999613
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 128,
+      "commitMs": 0.20904099999999914
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 256,
+      "commitMs": 0.4172500000000028
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 512,
+      "commitMs": 0.6533749999999969
+    },
+    {
+      "rows": 1000,
+      "entries": 1000,
+      "changed": 1000,
+      "commitMs": 1.0917080000000041
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 1,
+      "commitMs": 0.010249999999984993
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 4,
+      "commitMs": 0.02520899999996118
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 8,
+      "commitMs": 0.05479200000002038
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 16,
+      "commitMs": 0.07379200000002584
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 32,
+      "commitMs": 0.16058299999997416
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 64,
+      "commitMs": 0.2932079999999928
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 128,
+      "commitMs": 0.5487500000000409
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 256,
+      "commitMs": 1.049541999999974
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 512,
+      "commitMs": 1.9699999999999136
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 1000,
+      "commitMs": 3.8889580000000024
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 1024,
+      "commitMs": 3.938250000000039
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 2048,
+      "commitMs": 2.203999999999951
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 4096,
+      "commitMs": 3.3574579999999514
+    },
+    {
+      "rows": 10000,
+      "entries": 10000,
+      "changed": 8192,
+      "commitMs": 4.883833999999979
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 1,
+      "commitMs": 0.0470829999999296
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 4,
+      "commitMs": 0.06904199999962657
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 8,
+      "commitMs": 0.17925000000013824
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 16,
+      "commitMs": 0.3251250000002983
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 32,
+      "commitMs": 0.6197090000000571
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 64,
+      "commitMs": 1.2214169999997466
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 128,
+      "commitMs": 2.4281660000001466
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 256,
+      "commitMs": 5.005874999999833
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 512,
+      "commitMs": 9.560249999999996
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 1000,
+      "commitMs": 18.598583999999846
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 1024,
+      "commitMs": 19.196791999999732
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 2048,
+      "commitMs": 7.335250000000087
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 4096,
+      "commitMs": 8.881333000000268
+    },
+    {
+      "rows": 50000,
+      "entries": 50000,
+      "changed": 8192,
+      "commitMs": 11.253250000000207
+    }
+  ],
+  "threshold": 512
+}

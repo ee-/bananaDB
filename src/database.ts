@@ -46,10 +46,11 @@ import {
   validateKey,
 } from "./validate.js";
 
-// Measured crossover (bench/batch-index.mjs): a 10,000- or 50,000-row index
-// reaches parity near 1,000 changed rows and rebuild wins clearly by 2,048.
-// Below 1,024 the splice path is cheaper on large indexes or the difference is
-// noise, and smaller indexes cannot change 1,024 rows in one commit.
+// Evidence: bench/BATCH-INDEX.md and bench/results/batch-index.json. The
+// earliest rebuild/splice crossover at a 1.25x tolerance is 512 changed rows;
+// this threshold is one doubling above it, where a rebuild is already about
+// 2.5x faster at 10,000 and 50,000 rows, while at 256 a rebuild is ~1.6x
+// slower. Smaller indexes cannot change 1,024 rows in one commit.
 const RANGE_INDEX_REBUILD_THRESHOLD = 1024;
 
 interface CommitListener {
