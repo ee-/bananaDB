@@ -95,6 +95,18 @@ export class RangeIndex {
 
   ensureBuilt(rows: RowMap): void {
     if (this.#built) return;
+    this.#build(rows);
+    this.#built = true;
+    rangeIndexStats.builds += 1;
+  }
+
+  /** Replaces a built index with one pass over the committed rows. */
+  rebuild(rows: RowMap): void {
+    if (!this.#built) return;
+    this.#build(rows);
+  }
+
+  #build(rows: RowMap): void {
     const entries: RangeEntry[] = [];
     for (const [key, row] of rows) {
       if (hasField(row, this.#field)) {
@@ -106,8 +118,6 @@ export class RangeIndex {
       return primary !== 0 ? primary : compareKeys(a.key, b.key);
     });
     this.#entries = entries;
-    this.#built = true;
-    rangeIndexStats.builds += 1;
   }
 
   /** Entries whose value satisfies both bounds, in ascending field order. */
