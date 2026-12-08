@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
+  <title>bananaDB live top-K leaderboard demo</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #fbfaf4;
+      --surface: #fffef9;
+      --ink: #1d1c15;
+      --muted: #5a574a;
+      --line: #d8d3c3;
+      --accent: #f5d90a;
+      --accent-ink: #1d1c15;
+      --focus: #7a6100;
+      --danger: #a11a1a;
+      --radius: 6px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #17160f;
+        --surface: #1f1e15;
+        --ink: #f3f0e3;
+        --muted: #b9b4a2;
+        --line: #3a372a;
+        --focus: #f5d90a;
+        --danger: #ff9b9b;
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      width: min(100%, 66rem);
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.6rem;
+      align-items: baseline;
+      margin: 0 0 0.4rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .brand-note {
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 400;
+    }
+
+    .tagline {
+      margin: 0;
+      color: var(--muted);
+      max-width: 46rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.1rem;
+      line-height: 1.3;
+    }
+
+    p {
+      margin: 0 0 0.75rem;
+    }
+
+    .lede {
+      color: var(--muted);
+      max-width: 46rem;
+    }
+
+    .layout {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 52rem) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr) 19rem;
+        align-items: start;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 1.25rem;
+      min-width: 0;
+    }
+
+    .metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 2.5rem;
+      margin: 1.25rem 0 1rem;
+      padding: 0.9rem 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .metric {
+      min-width: 0;
+    }
+
+    .metric dt {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .metric dd {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+
+    .metric-note {
+      display: block;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 400;
+      font-variant-numeric: normal;
+    }
+
+    .status {
+      min-height: 1.5rem;
+      margin: 0 0 0.75rem;
+      color: var(--muted);
+    }
+
+    .status[data-kind="error"] {
+      color: var(--danger);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    caption {
+      padding-bottom: 0.5rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.5rem 0.4rem;
+      text-align: left;
+    }
+
+    th.num,
+    td.num {
+      text-align: right;
+    }
+
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 0.55rem 0.4rem;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr[data-rank="1"] .rank {
+      background: var(--accent);
+      border-radius: 4px;
+      color: var(--accent-ink);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    td.rank {
+      width: 3.2rem;
+    }
+
+    .empty-row {
+      color: var(--muted);
+      padding: 1rem 0.4rem;
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .field:last-of-type {
+      margin-bottom: 1.25rem;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.4rem 0.5rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    output {
+      display: block;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: #e7cb00;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      button:hover:not(:disabled) {
+        background: #ffea4a;
+      }
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .hint {
+      margin: 0.85rem 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .settings {
+      margin-top: 1.5rem;
+    }
+
+    .settings dl {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: 0.4rem 1rem;
+      margin: 0 0 1rem;
+    }
+
+    .settings dt {
+      color: var(--muted);
+    }
+
+    .settings dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85em;
+    }
+
+    .notes {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .site-footer {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .site-footer a {
+      color: var(--ink);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+
+    a:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+  </style>
+</head>
+<body data-demo-state="loading">
+  <div class="wrap">
+    <header class="site-header">
+      <p class="brand">bananaDB <span class="brand-note">live top-K leaderboard</span></p>
+      <p class="tagline">
+        A static page running the current bananaDB build. Score writes land in the loaded
+        rows and the top list refreshes from a live subscription, with every update timed
+        in your browser.
+      </p>
+    </header>
+
+    <main>
+      <div class="layout">
+        <section class="panel" aria-labelledby="board-heading">
+          <h1 id="board-heading">Live leaderboard</h1>
+          <p class="lede">
+            Load a dataset, stream score updates, and watch the top rows change. The
+            timings below wrap the write and the synchronous top-K delivery it triggers.
+          </p>
+
+          <dl class="metrics">
+            <div class="metric">
+              <dt>Last update</dt>
+              <dd>
+                <span id="last-update">not measured</span>
+                <span class="metric-note">write plus top-K delivery</span>
+              </dd>
+            </div>
+            <div class="metric">
+              <dt>Rolling p50 per update</dt>
+              <dd>
+                <span id="p50">not measured</span>
+                <span class="metric-note" id="samples">0 samples</span>
+              </dd>
+            </div>
+            <div class="metric">
+              <dt>Updates</dt>
+              <dd>
+                <span id="updates">0</span>
+                <span class="metric-note">since the last reset</span>
+              </dd>
+            </div>
+          </dl>
+
+          <p class="status" id="status" role="status">Loading the demo rows.</p>
+
+          <div class="table-wrap">
+            <table id="leaderboard">
+              <caption id="leaderboard-caption">Current top 10 by score</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Player</th>
+                  <th scope="col" class="num">Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="empty-row" colspan="3">The top list appears once the rows load.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="controls-heading">
+          <h2 id="controls-heading">Run the stream</h2>
+
+          <div class="field">
+            <label for="rows">Rows</label>
+            <select id="rows">
+              <option value="10000">10,000</option>
+              <option value="50000">50,000</option>
+              <option value="100000" selected>100,000</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="rate">Update rate</label>
+            <input id="rate" type="range" min="1" max="200" step="1" value="25">
+            <output id="rate-value" for="rate">25 updates/s</output>
+          </div>
+
+          <div class="field">
+            <label for="limit">Top K</label>
+            <select id="limit">
+              <option value="10" selected>10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+
+          <button id="toggle" type="button" disabled>Start</button>
+
+          <p class="hint">
+            Changing rows or top K rebuilds the dataset and clears the timings. Changing
+            the rate applies immediately.
+          </p>
+        </section>
+      </div>
+
+      <section class="settings panel" aria-labelledby="settings-heading">
+        <h2 id="settings-heading">Settings and build</h2>
+        <dl>
+          <dt>Version</dt>
+          <dd id="version">bananaDB</dd>
+          <dt>Rows</dt>
+          <dd id="settings-rows">loading</dd>
+          <dt>Update rate</dt>
+          <dd id="settings-rate">25 updates/s</dd>
+          <dt>Top K</dt>
+          <dd id="settings-limit">10</dd>
+          <dt>Timer resolution</dt>
+          <dd id="timer-resolution">measuring</dd>
+          <dt>Browser</dt>
+          <dd><code id="user-agent">loading</code></dd>
+        </dl>
+
+        <p class="notes">
+          Timing method: <code>performance.now()</code> is read before and after each
+          <code>update()</code> call. That call validates the patch, maintains the score
+          index, and runs the synchronous top-K subscription. The rolling p50 is the
+          median of the most recent 200 update samples, or fewer before the window fills.
+          A 0.000 ms reading means the write finished inside one timer tick, so browser
+          timer resolution limits precision below that tick.
+        </p>
+        <p class="notes">
+          The demo data is generated in the page. Each update picks a random player. About
+          one in five updates draws a score that can enter the top K, so the table moves;
+          the rest land lower in the table. No timing is shown before the first sample.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        <a href="https://github.com/ee-/bananaDB">Source on GitHub</a>.
+        bananaDB is MIT licensed.
+      </p>
+    </footer>
+  </div>
+
+  <script type="module" src="./demo.js"></script>
+</body>
+</html>

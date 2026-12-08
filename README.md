@@ -8,6 +8,8 @@
 
 Each `createDb()` returns an isolated, disposable in-memory store: synchronous, no global state, no `eval`, no Node built-ins. Runs in browsers (including MV3 extensions and webviews) and Node.js 20+.
 
+Try the [live leaderboard demo](https://ee-.github.io/bananaDB/): 100,000 rows, streaming score updates, and top-K latency measured in your browser. It runs from a static page with no install.
+
 [![npm](https://img.shields.io/npm/v/@ee-/bananadb?color=f5d90a&labelColor=222)](https://www.npmjs.com/package/@ee-/bananadb)
 [![gzip size](https://img.shields.io/badge/gzip-8.6%20KiB-f5d90a?labelColor=222)](https://github.com/ee-/bananaDB/blob/main/bench/COMPARE.md)
 [![dependencies](https://img.shields.io/badge/dependencies-0-f5d90a?labelColor=222)](package.json)
