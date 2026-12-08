@@ -29,7 +29,7 @@ npm install
 | `npm run test:chrome:required` | Same as `test:chrome`, fails if Chrome Stable is missing |
 | `npm run test:seeds` | Differential seeds + order backfill in Node |
 | `npm run test:pack` | `npm pack` + consumer checks, including packed offline suite |
-| `npm test` | Build, check, and all six test suites |
+| `npm test` | Build, check, and all seven test suites |
 | `npm run verify:release` | Packed-tarball license, exports, declarations, and size checks |
 | `npm run test:rehearsal` | Real offline app: edit, kill, takeover, backup, and restore |
 | `npm run bench:release` | Five-round Node and browser release benchmark |

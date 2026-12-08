@@ -136,7 +136,7 @@ The `Query<T>` interface is exported for annotating reusable queries and `Range<
 - With a range on the ordered field, the collection index is binary-searched to the cursor; other shapes scan, filter, and sort.
 
 ```js
-const page = orders.orderBy("amount", "asc").limit(2);
+const page = orders.where({}).orderBy("amount", "asc").limit(2);
 const first = page.exec();
 const next = page.after(first.at(-1).amount, first.at(-1).id).exec();
 ```

@@ -452,6 +452,17 @@ test("subscriptions on a cursor query deliver the paged rows", () => {
   unsubscribe();
 });
 
+test("orderBy clears a prior after cursor", () => {
+  const rows = newRows();
+  rows.insert({ id: "a", value: 1 });
+  rows.insert({ id: "b", value: 2 });
+  rows.insert({ id: "c", value: 3 });
+
+  const paged = rows.where({}).orderBy("value", "asc").after(2, "b");
+  assert.deepEqual(keys(paged.exec()), ["c"]);
+  assert.deepEqual(keys(paged.orderBy("value", "desc").exec()), ["c", "b", "a"]);
+});
+
 test("returns fresh result copies for every execution", () => {
   const rows = newRows();
   rows.insert({ id: "a", status: "open" });

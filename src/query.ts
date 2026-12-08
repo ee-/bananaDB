@@ -94,7 +94,7 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
       this.#limit,
       this.#ranges,
       this.#indexAccess,
-      this.#cursor,
+      undefined,
     );
   }
 
