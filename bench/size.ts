@@ -7,7 +7,7 @@ import type { SizeInfo } from "./core/types.js";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const fsStub = join(root, "bench/core/empty-fs.ts");
 
-async function bundleKoi(): Promise<string> {
+async function bundleCore(): Promise<string> {
   const result = await build({
     entryPoints: [join(root, "src/index.ts")],
     bundle: true,
@@ -58,20 +58,20 @@ function gzipBytes(code: string): number {
   return gzipSync(Buffer.from(code, "utf8"), { level: 9 }).byteLength;
 }
 
-// Core `koi` is budgeted; every other implementation is an optional comparison
+// Core bananaDB is budgeted; every other implementation is an optional comparison
 // entry and is reported separately (see bench/release-size.ts).
 export async function measureSizes(): Promise<SizeInfo[]> {
-  const koi = await bundleKoi();
+  const core = await bundleCore();
   const offline = await bundleOffline();
   const loki = await bundleLoki();
   return [
     {
-      implementation: "koi",
-      minifiedBytes: Buffer.byteLength(koi, "utf8"),
-      gzipBytes: gzipBytes(koi),
+      implementation: "bananadb",
+      minifiedBytes: Buffer.byteLength(core, "utf8"),
+      gzipBytes: gzipBytes(core),
     },
     {
-      implementation: "koi-offline",
+      implementation: "bananadb-offline",
       minifiedBytes: Buffer.byteLength(offline, "utf8"),
       gzipBytes: gzipBytes(offline),
     },

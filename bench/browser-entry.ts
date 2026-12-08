@@ -1,12 +1,12 @@
 import { runBenchSuite } from "./core/run.js";
-import { KoiStore } from "./core/implementations.js";
+import { BananaStore } from "./core/implementations.js";
 import { makeRows } from "./core/dataset.js";
 import type { ScaleConfig } from "./core/types.js";
 
 // Holds one loaded store so retained-memory measurement can see it while it is live.
-let retainedStore: KoiStore | undefined;
+let retainedStore: BananaStore | undefined;
 
-window.__koiBench = (scales?: ScaleConfig[]) =>
+window.__bananaBench = (scales?: ScaleConfig[]) =>
   runBenchSuite({
     runtime: "browser",
     versions: {},
@@ -14,11 +14,11 @@ window.__koiBench = (scales?: ScaleConfig[]) =>
     ...(scales === undefined ? {} : { scales }),
   });
 
-window.__koiBenchRetainedBuild = (rows: number) => {
-  const store = new KoiStore();
+window.__bananaBenchRetainedBuild = (rows: number) => {
+  const store = new BananaStore();
   for (const row of makeRows(rows)) store.insert(row);
   retainedStore = store;
 };
-window.__koiBenchRetainedRelease = () => {
+window.__bananaBenchRetainedRelease = () => {
   retainedStore = undefined;
 };

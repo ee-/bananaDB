@@ -294,9 +294,9 @@ const retainedDeltaMedian =
     : null;
 
 const sizes = await measureSizes();
-const core = sizes.find((entry) => entry.implementation === "koi");
+const core = sizes.find((entry) => entry.implementation === "bananadb");
 if (core === undefined) throw new Error("core bananadb size missing");
-const optional = sizes.filter((entry) => entry.implementation !== "koi");
+const optional = sizes.filter((entry) => entry.implementation !== "bananadb");
 const coreBudgetBytes = 10_240;
 const gateTargetMs = 16;
 const gateWithinTarget = gate.aggregateP99Ms < gateTargetMs && gate.maxP99Ms < gateTargetMs;
