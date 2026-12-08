@@ -21,6 +21,8 @@ export interface Query<T> {
   orderBy(field: keyof T, direction: "asc" | "desc"): Query<T>;
   limit(n: number): Query<T>;
   exec(): T[];
+  count(): number;
+  exists(): boolean;
   subscribe(
     listener: (rows: T[]) => void,
     onError?: (error: unknown) => void,

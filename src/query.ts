@@ -161,59 +161,35 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
     });
   }
 
+  count(): number {
+    const limit = this.#limit;
+    if (limit === 0) return 0;
+    let count = 0;
+    this.#visitMatches(() => {
+      count += 1;
+      return limit === undefined || count < limit;
+    });
+    return count;
+  }
+
+  exists(): boolean {
+    if (this.#limit === 0) return false;
+    let found = false;
+    this.#visitMatches(() => {
+      found = true;
+      return false;
+    });
+    return found;
+  }
+
   exec(): T[] {
-    const ranges = this.#ranges;
+    const rows: Array<readonly [Key, Row]> = [];
+    const indexed = this.#visitMatches((key, row) => {
+      rows.push([key, row]);
+      return true;
+    });
+
     const order = this.#order;
-    let rows: Array<readonly [Key, Row]> | undefined;
-    let indexed = false;
-
-    const equality = this.#indexAccess?.equality;
-    if (this.#conditions.length > 0 && equality !== undefined) {
-      const keys = equality(this.#conditions);
-      if (keys !== undefined) {
-        const rowsOf = this.#indexAccess!.rows();
-        const candidates: Array<readonly [Key, Row]> = [];
-        for (const key of keys) {
-          const row = rowsOf.get(key);
-          if (row !== undefined && rowMatches(row, this.#conditions, ranges)) {
-            candidates.push([key, row]);
-          }
-        }
-        rows = candidates;
-      }
-    }
-
-    if (rows === undefined && ranges.length > 0 && order !== undefined) {
-      const access = this.#indexAccess;
-      if (access !== undefined && isRangeIndexEnabled()) {
-        const narrow = ranges.find((range) => range.field === order.field);
-        if (narrow !== undefined) {
-          const rowsOf = access.rows();
-          const index = access.index(order.field);
-          const entries = index.select(rowsOf, narrow.lower, narrow.upper);
-          const candidates: Array<readonly [Key, Row]> = [];
-          for (const entry of entries) {
-            const row = rowsOf.get(entry.key);
-            if (row !== undefined && rowMatches(row, this.#conditions, ranges)) {
-              candidates.push([entry.key, row]);
-            }
-          }
-          rows = candidates;
-          indexed = true;
-          rangeIndexStats.indexedQueries += 1;
-        }
-      }
-    }
-
-    if (rows === undefined) {
-      const scanned: Array<readonly [Key, Row]> = [];
-      for (const entry of this.#source()) {
-        if (rowMatches(entry[1], this.#conditions, ranges)) scanned.push(entry);
-      }
-      rows = scanned;
-      if (ranges.length > 0) rangeIndexStats.fullScanQueries += 1;
-    }
-
     if (order !== undefined && (!indexed || order.direction === "desc")) {
       rows.sort((a, b) => {
         const primary = compareField(a[1], b[1], order.field);
@@ -230,5 +206,57 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
       : rows.slice(0, limit);
     // Source rows were validated on write; restore the public generic at the result boundary.
     return visible.map(([, row]) => copyRecord(row) as T);
+  }
+
+  /**
+   * Walks matching entries in execution order, stopping when `visit` returns
+   * false. Returns whether the range index already supplied ascending order.
+   */
+  #visitMatches(visit: (key: Key, row: Row) => boolean): boolean {
+    const ranges = this.#ranges;
+    const order = this.#order;
+
+    const equality = this.#indexAccess?.equality;
+    if (this.#conditions.length > 0 && equality !== undefined) {
+      const keys = equality(this.#conditions);
+      if (keys !== undefined) {
+        const rowsOf = this.#indexAccess!.rows();
+        for (const key of keys) {
+          const row = rowsOf.get(key);
+          if (row !== undefined && rowMatches(row, this.#conditions, ranges)) {
+            if (!visit(key, row)) return false;
+          }
+        }
+        return false;
+      }
+    }
+
+    if (ranges.length > 0 && order !== undefined) {
+      const access = this.#indexAccess;
+      if (access !== undefined && isRangeIndexEnabled()) {
+        const narrow = ranges.find((range) => range.field === order.field);
+        if (narrow !== undefined) {
+          const rowsOf = access.rows();
+          const index = access.index(order.field);
+          const entries = index.select(rowsOf, narrow.lower, narrow.upper);
+          rangeIndexStats.indexedQueries += 1;
+          for (const entry of entries) {
+            const row = rowsOf.get(entry.key);
+            if (row !== undefined && rowMatches(row, this.#conditions, ranges)) {
+              if (!visit(entry.key, row)) return true;
+            }
+          }
+          return true;
+        }
+      }
+    }
+
+    if (ranges.length > 0) rangeIndexStats.fullScanQueries += 1;
+    for (const entry of this.#source()) {
+      if (rowMatches(entry[1], this.#conditions, ranges)) {
+        if (!visit(entry[0], entry[1])) return false;
+      }
+    }
+    return false;
   }
 }

@@ -460,6 +460,14 @@ class TransactionQuery<T extends CollectionRecord<T>> implements Query<T> {
     return this.#guard(() => this.#query.exec());
   }
 
+  count(): number {
+    return this.#guard(() => this.#query.count());
+  }
+
+  exists(): boolean {
+    return this.#guard(() => this.#query.exists());
+  }
+
   subscribe(): () => void {
     return this.#guard(() => {
       throw new Error("Cannot subscribe to a query created inside db.batch");
