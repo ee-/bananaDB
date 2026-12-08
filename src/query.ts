@@ -237,12 +237,13 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
         if (narrow !== undefined) {
           const rowsOf = access.rows();
           const index = access.index(order.field);
-          const entries = index.select(rowsOf, narrow.lower, narrow.upper);
+          const [start, end] = index.select(rowsOf, narrow.lower, narrow.upper);
           rangeIndexStats.indexedQueries += 1;
-          for (const entry of entries) {
-            const row = rowsOf.get(entry.key);
+          for (let position = start; position < end; position += 1) {
+            const key = index.keyAt(position);
+            const row = rowsOf.get(key);
             if (row !== undefined && rowMatches(row, this.#conditions, ranges)) {
-              if (!visit(entry.key, row)) return true;
+              if (!visit(key, row)) return true;
             }
           }
           return true;
