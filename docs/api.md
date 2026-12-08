@@ -55,7 +55,7 @@ This document specifies the synchronous in-memory API exported from `@ee-/banana
 - `collections` lists every collection with its current row count.
 - `rangeIndexes` lists each materialized ordered-field index. `built` is `false` until first use, and `entries` only counts rows carrying the field in a built index, so inspecting cannot force a build.
 - `equalityIndexes` lists the field tuples passed to `createIndex`.
-- `subscriptions` lists only active subscriptions; unsubscribing removes the entry. `orderBy` is `null` when the query has no ordering, and `limit` is `null` when none is set.
+- `subscriptions` lists only active subscriptions; unsubscribing removes the entry. `collection` is `null` when the query is not bound to a collection, `orderBy` is `null` when the query has no ordering, and `limit` is `null` when none is set.
 - `mode` is `"incremental"` only while the subscription is maintaining its result from the shared index. A top-K subscription that permanently falls back to full re-execution reports `"full"` and the reason.
 
 | `reason` | Meaning |
@@ -128,7 +128,8 @@ The `Query<T>` interface is exported for annotating reusable queries and `Range<
 
 ### Keyset pagination (`after`)
 
-- `query.after(value, key)` continues an ordered query with the rows that sort after the row at `(value, key)`. It requires a preceding `orderBy` and throws otherwise; `value` must be a scalar and `key` the record's key.
+- `query.after(value, key)` continues an ordered query with the rows that sort after the row at `(value, key)`. It requires a preceding `orderBy` and throws otherwise; `value` must be a scalar or `undefined`, and `key` the record's key.
+- Pass `undefined` as `value` when the cursor row lacks the `orderBy` field. A missing field ranks first ascending and last descending, and the missing group itself stays key ascending, so such pages continue with later missing keys and then the present rows (ascending), or only later missing keys (descending).
 - Ascending continues with a greater sort value, or an equal value with a greater key. Descending continues with a smaller sort value, or an equal value with a greater key, so ties stay key ascending like `exec()`.
 - `after` composes with `where`, `range`, and `limit`; the limit applies after the cursor. `count()` and `exists()` honour it.
 - Paging a static dataset with `limit` and the last row's value and key returns every matching row exactly once in `exec()` order. The cursor row need not still exist.

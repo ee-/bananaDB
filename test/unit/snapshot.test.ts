@@ -76,6 +76,42 @@ test("a structuredClone snapshot imports unchanged", () => {
   assert.equal(target.collection<Row>("rows").get("1")?.name, "string one");
 });
 
+test("rejects unknown snapshot fields instead of guessing", () => {
+  const top = seeded().db.snapshot() as Any;
+  top.metadata = {};
+  assert.throws(
+    () => createDb().importSnapshot(top),
+    /unknown snapshot field "metadata"/,
+  );
+
+  const nested = seeded().db.snapshot() as Any;
+  nested.collections[0].extra = 1;
+  assert.throws(
+    () => createDb().importSnapshot(nested),
+    /unknown collection field "extra"/,
+  );
+
+  const symbolic = seeded().db.snapshot() as Any;
+  symbolic[Symbol("extra")] = 1;
+  assert.throws(
+    () => createDb().importSnapshot(symbolic),
+    /unknown snapshot field \(symbol\)/,
+  );
+});
+
+test("a newer version with an extra field reports the version first", () => {
+  const snapshot = seeded().db.snapshot() as Any;
+  snapshot.formatVersion = 2;
+  snapshot.shipped = true;
+  const target = createDb();
+
+  assert.throws(
+    () => target.importSnapshot(snapshot),
+    /format version 2 is newer than supported version 1/,
+  );
+  assert.deepEqual(target.snapshot().collections, []);
+});
+
 test("rejects a newer snapshot format and leaves the database empty", () => {
   const snapshot = seeded().db.snapshot();
   (snapshot as Any).formatVersion = 2;

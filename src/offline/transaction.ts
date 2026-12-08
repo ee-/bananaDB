@@ -456,7 +456,7 @@ class TransactionQuery<T extends CollectionRecord<T>> implements Query<T> {
     );
   }
 
-  after(value: Scalar, key: Key): Query<T> {
+  after(value: Scalar | undefined, key: Key): Query<T> {
     return this.#guard(
       () => new TransactionQuery(this.#transaction, this.#query.after(value, key)),
     );

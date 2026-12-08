@@ -4,7 +4,9 @@
   <img alt="bananaDB" src="https://raw.githubusercontent.com/ee-/bananaDB/main/docs/assets/logo-light.svg" width="210" height="44" />
 </picture>
 
-**bananaDB** is an 8.6 KiB, zero-dependency JavaScript database with live queries, atomic multi-collection batches, boundary copies, and optional IndexedDB persistence. A live top-50 query over 100,000 rows takes 0.008 ms per update on an Apple M5 Max (Node v22, median of five fresh processes; [bench/COMPARE.md](https://github.com/ee-/bananaDB/blob/main/bench/COMPARE.md)).
+**bananaDB** is an 8.6 KiB, zero-dependency JavaScript database with live queries, atomic multi-collection batches, boundary copies, and optional IndexedDB persistence.
+
+The ordered top-50 write gate over 100,000 rows, worst-case updates targeting current top rows, records pooled p50 **0.0618 ms** and p99 **0.0882 ms**, **34.9 MiB** retained heap after subscription, and an **8.6 KiB (8,847 B)** gzipped core. Apple M5 Max, Node v22, five fresh processes; see [bench/TOP50.md](https://github.com/ee-/bananaDB/blob/main/bench/TOP50.md).
 
 Each `createDb()` returns an isolated, disposable in-memory store: synchronous, no global state, no `eval`, no Node built-ins. Runs in browsers (including MV3 extensions and webviews) and Node.js 20+.
 
@@ -37,16 +39,16 @@ The listener runs synchronously with the current result, then only when the top 
 
 ## Fast where it counts
 
-Live top-50 query over 100,000 rows, one update at a time. Median of five fresh Node v22 processes on an Apple M5 Max:
+Cross-library comparison over a live top-50 query on 100,000 rows with random targets, one update at a time. Median of five fresh Node v22 processes on an Apple M5 Max. These are the comparison workload's numbers, not the ordered top-50 gate above; see [bench/COMPARE.md](https://github.com/ee-/bananaDB/blob/main/bench/COMPARE.md).
 
 | Library | Update (p50) | Cold start | Heap | Gzip |
 | --- | ---: | ---: | ---: | ---: |
-| **bananaDB** | **0.008 ms** | 57.3 ms | 11.4 MiB | **8.6 KiB** |
-| Plain `Map` + full sort | 5.52 ms | 17.7 ms | 9.7 MiB | 0 KiB |
-| Plain `Map` + sorted array | 0.092 ms | 13.3 ms | 12.7 MiB | 0 KiB |
-| TinyBase | 6.60 ms | 248 ms | 34.6 MiB | 15.4 KiB |
-| LokiJS | 5.67 ms | 533 ms | 13.5 MiB | 20.3 KiB |
-| RxDB (memory, async) | 0.033 ms | 157 ms | 75.6 MiB | 45.2 KiB |
+| **bananaDB** | **0.009 ms** | 59.1 ms | 11.4 MiB | **8.6 KiB** |
+| Plain `Map` + full sort | 5.65 ms | 17.8 ms | 9.7 MiB | 0 KiB |
+| Plain `Map` + sorted array | 0.095 ms | 13.3 ms | 12.7 MiB | 0 KiB |
+| TinyBase | 7.03 ms | 270 ms | 34.6 MiB | 15.4 KiB |
+| LokiJS | 6.97 ms | 558 ms | 13.5 MiB | 20.3 KiB |
+| RxDB (memory, async) | 0.037 ms | 170 ms | 75.6 MiB | 45.2 KiB |
 
 Same dataset and verified top-50 output across all rows (RxDB is async with schema and replication primitives; Dexie is IndexedDB-only). Full report (p99, versions): [bench/COMPARE.md](https://github.com/ee-/bananaDB/blob/main/bench/COMPARE.md). Reproduce: `npm run bench:compare`.
 

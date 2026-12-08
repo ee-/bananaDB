@@ -149,12 +149,7 @@ export function snapshotBounds(bounds: unknown): Row {
   return snapshot;
 }
 
-export const copyStats = {
-  records: 0,
-};
-
 export function copyRecord(record: Row): Row {
-  copyStats.records += 1;
   // Validation guaranteed flat scalar values, so a shallow spread has no
   // aliasing. Spread defines own data properties, keeping an own "__proto__"
   // key ordinary data, and it is far cheaper than an entries round-trip.

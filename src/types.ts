@@ -20,7 +20,7 @@ export interface Query<T> {
   range<K extends keyof T>(field: K, bounds: Range<Exclude<T[K], undefined>>): Query<T>;
   orderBy(field: keyof T, direction: "asc" | "desc"): Query<T>;
   limit(n: number): Query<T>;
-  after(value: Scalar, key: Key): Query<T>;
+  after(value: Scalar | undefined, key: Key): Query<T>;
   exec(): T[];
   count(): number;
   exists(): boolean;
@@ -99,7 +99,7 @@ export interface EqualityIndexInspection {
 }
 
 export interface SubscriptionInspection {
-  readonly collection: string;
+  readonly collection: string | null;
   readonly mode: "incremental" | "full";
   readonly reason: string | null;
   readonly orderBy: {

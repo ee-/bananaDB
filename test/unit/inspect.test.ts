@@ -163,7 +163,7 @@ test("reports when a query has no index access", () => {
 
   assert.deepEqual(store.inspect(), [
     {
-      collection: "",
+      collection: null,
       mode: "full",
       reason: "no index access",
       orderBy: { field: "amount", direction: "asc" },

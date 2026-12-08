@@ -20,7 +20,7 @@ interface QueryOrder {
 }
 
 interface QueryCursor {
-  readonly value: Scalar;
+  readonly value: Scalar | undefined;
   readonly key: Key;
 }
 
@@ -114,11 +114,11 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
     );
   }
 
-  after(value: Scalar, key: Key): Query<T> {
+  after(value: Scalar | undefined, key: Key): Query<T> {
     if (this.#order === undefined) {
       throw new Error("Query after requires orderBy");
     }
-    if (!isScalar(value)) {
+    if (value !== undefined && !isScalar(value)) {
       throw new Error("Query cursor value must be a scalar");
     }
     validateKey(key, "Query cursor key");
@@ -157,14 +157,14 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
         reason = "subscription setup failed";
       }
       if (incremental === undefined && reason === null) {
-        reason = this.#fallbackReason();
+        reason = this.#incrementalShapeReason() ?? "missing sort field";
       }
     } else {
       reason = "incremental top-K not supported";
     }
     const order = this.#order;
     const description: SubscriptionInspection = {
-      collection: this.#indexAccess?.name ?? "",
+      collection: this.#indexAccess?.name ?? null,
       mode: incremental === undefined ? "full" : "incremental",
       reason,
       orderBy:
@@ -182,31 +182,22 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
     );
   }
 
-  /** Why this query cannot use incremental top-K delivery. */
-  #fallbackReason(): string {
+  /** The query shape reason that blocks incremental delivery, if any. */
+  #incrementalShapeReason(): string | undefined {
     if (this.#order === undefined) return "no orderBy";
     const limit = this.#limit;
     if (limit === undefined || limit < 1) return "no limit";
     if (this.#indexAccess === undefined) return "no index access";
     if (this.#cursor !== undefined) return "cursor query";
     if (!isRangeIndexEnabled()) return "range index disabled";
-    return "missing sort field";
+    return undefined;
   }
 
   #createIncrementalSubscription(): TopKSubscription | undefined {
-    const order = this.#order;
-    const limit = this.#limit;
-    const access = this.#indexAccess;
-    if (
-      order === undefined ||
-      limit === undefined ||
-      limit < 1 ||
-      access === undefined ||
-      this.#cursor !== undefined ||
-      !isRangeIndexEnabled()
-    ) {
-      return undefined;
-    }
+    if (this.#incrementalShapeReason() !== undefined) return undefined;
+    const access = this.#indexAccess!;
+    const order = this.#order!;
+    const limit = this.#limit!;
     const rows = access.rows();
     const index = access.index(order.field);
     if (index.entryCount(rows) !== rows.size) return undefined;
@@ -301,17 +292,20 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
       const access = this.#indexAccess;
       if (access !== undefined && isRangeIndexEnabled()) {
         const narrow = ranges.find((range) => range.field === order.field);
-        if (narrow !== undefined) {
+        const cursorValue = cursor?.value;
+        // A cursor on a row without the sort field cannot be located in the
+        // index, so that shape scans and filters instead.
+        if (narrow !== undefined && (cursor === undefined || cursorValue !== undefined)) {
           const rowsOf = access.rows();
           const index = access.index(order.field);
           index.ensureBuilt(rowsOf);
           rangeIndexStats.indexedQueries += 1;
-          const positions = cursor === undefined
+          const positions = cursorValue === undefined
             ? index.iterate(order.direction, narrow.lower, narrow.upper)
             : index.iterateFrom(
               order.direction,
-              cursor.value,
-              cursor.key,
+              cursorValue,
+              cursor!.key,
               narrow.lower,
               narrow.upper,
             );
@@ -344,10 +338,18 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
     const cursor = this.#cursor;
     const order = this.#order;
     if (cursor === undefined || order === undefined) return true;
-    if (!hasField(row, order.field)) return order.direction === "desc";
+    const ascending = order.direction === "asc";
+    const rowHasField = hasField(row, order.field);
+    if (cursor.value === undefined) {
+      // A missing field ranks first ascending and last descending. Within the
+      // missing group, ties stay key ascending in both directions.
+      if (rowHasField) return ascending;
+      return compareKeys(key, cursor.key) > 0;
+    }
+    if (!rowHasField) return !ascending;
     const primary = compareScalars(row[order.field], cursor.value);
     if (primary !== 0) {
-      return order.direction === "asc" ? primary > 0 : primary < 0;
+      return ascending ? primary > 0 : primary < 0;
     }
     return compareKeys(key, cursor.key) > 0;
   }

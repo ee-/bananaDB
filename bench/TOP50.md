@@ -1,6 +1,6 @@
 # Incremental ordered top-K report (ticket #15)
 
-Generated 2026-12-08T15:29:23.319Z by `npm run bench:top50`.
+Generated 2026-12-08T16:44:48.415Z by `npm run bench:top50`.
 
 ## Environment
 
@@ -18,23 +18,23 @@ Generated 2026-12-08T15:29:23.319Z by `npm run bench:top50`.
 
 ## Quiet-machine evidence
 
-Preflight load: 2.61 / 2.89 / 3.15; postflight load: 2.80 / 2.94 / 3.13.
+Preflight load: 2.46 / 2.97 / 2.79; postflight load: 2.28 / 2.71 / 2.71.
 
 | Round | Load start | Load end | Node/Chrome/Playwright start | Node/Chrome/Playwright end | Other active start→end | Heavy start→end |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 2.61 / 2.89 / 3.15 | 2.75 / 2.88 / 3.14 | 10/0/0 | 10/0/0 | 0→0 | 0→0 |
-| 2 | 2.75 / 2.88 / 3.14 | 3.78 / 3.13 / 3.22 | 9/0/0 | 9/0/0 | 0→0 | 0→0 |
-| 3 | 3.78 / 3.13 / 3.22 | 3.07 / 3.02 / 3.17 | 9/0/0 | 9/0/0 | 0→0 | 0→0 |
-| 4 | 3.07 / 3.02 / 3.17 | 3.07 / 3.01 / 3.16 | 9/0/0 | 9/0/0 | 0→0 | 0→0 |
-| 5 | 3.07 / 3.01 / 3.16 | 2.80 / 2.94 / 3.13 | 9/0/0 | 9/0/0 | 0→0 | 0→0 |
+| 1 | 2.46 / 2.97 / 2.79 | 2.73 / 2.98 / 2.80 | 8/0/0 | 8/0/0 | 0→0 | 0→0 |
+| 2 | 2.73 / 2.98 / 2.80 | 2.47 / 2.88 / 2.77 | 8/0/0 | 8/0/0 | 0→0 | 0→0 |
+| 3 | 2.47 / 2.88 / 2.77 | 2.61 / 2.86 / 2.76 | 8/0/0 | 8/0/0 | 0→0 | 0→0 |
+| 4 | 2.61 / 2.86 / 2.76 | 2.44 / 2.79 / 2.74 | 8/0/0 | 8/0/0 | 0→0 | 0→0 |
+| 5 | 2.44 / 2.79 / 2.74 | 2.28 / 2.71 / 2.71 | 8/0/0 | 8/0/0 | 0→0 | 0→0 |
 
-Quiet monitor: 95 samples at 2000 ms; other node/chrome/playwright heavy: 0. Preflight/postflight heavy outside the benchmark tree: 0/0.
+Quiet monitor: 94 samples at 2000 ms; other node/chrome/playwright heavy: 0. Preflight/postflight heavy outside the benchmark tree: 0/0.
 
 Process counts include idle development helpers; `active` and `heavy` exclude the benchmark process tree. The gate aborts if another node/chrome/playwright process reaches the heavy threshold.
 
 ## Method
 
-- Packed public ESM entry. Tarball SHA-256: `274d6ca64c7797f951317876ca321590c712e624e3776a061d3260d981117888`.
+- Packed public ESM entry. Tarball SHA-256: `06fef55a256c0c6a4b2fb8a5688d8e8bd875523aee06f1b235c917018151ff08`.
 
 - Gate dataset: 100,000 rows, 50% `status: pending`, 1,000 duplicated amount values, string ids with key-ascending tie order.
 - Each round starts a fresh OS process, captures load/process/runtime evidence at start and end, fills the dataset, builds the subscription and shared amount index, then runs 100 warmup updates followed by 1,000 timed updates.
@@ -49,15 +49,15 @@ Process counts include idle development helpers; `active` and `heavy` exclude th
 
 | Round | p50 ms | p99 ms | updates/s |
 | ---: | ---: | ---: | ---: |
-| 1 | 0.0666 | 0.1067 | 14808 |
-| 2 | 0.0713 | 0.1059 | 13866 |
-| 3 | 0.0614 | 0.0918 | 16110 |
-| 4 | 0.0606 | 0.1129 | 15444 |
-| 5 | 0.0631 | 0.1007 | 15592 |
+| 1 | 0.0594 | 0.0848 | 16743 |
+| 2 | 0.0613 | 0.0872 | 16262 |
+| 3 | 0.0683 | 0.0920 | 14653 |
+| 4 | 0.0605 | 0.0865 | 16354 |
+| 5 | 0.0604 | 0.0867 | 16383 |
 
-- Pooled p50: **0.0650 ms**; pooled p99: **0.1052 ms**
-- Per-round p99 median: 0.1059 ms (min 0.0918, max 0.1129)
-- Median throughput: 15444 updates/s
+- Pooled p50: **0.0618 ms**; pooled p99: **0.0882 ms**
+- Per-round p99 median: 0.0867 ms (min 0.0848, max 0.0920)
+- Median throughput: 16354 updates/s
 - Target p99 < 16 ms every round and pooled: **PASS**
 - 1 ms stretch every round and pooled: **PASS**
 
@@ -65,41 +65,41 @@ Process counts include idle development helpers; `active` and `heavy` exclude th
 
 | Mode | p50 median of round medians | p99 median of round p99s | aggregate p99 | median updates/s |
 | --- | ---: | ---: | ---: | ---: |
-| Incremental ordered top-K | 0.0631 ms | 0.1059 ms | 0.1052 ms | 15444 |
-| Full re-execution | 17.0920 ms | 23.2984 ms | 24.1264 ms | 58 |
-| Five subscribers | 0.0239 ms | 0.0977 ms | 0.1049 ms | 30409 |
-| Incremental, 25% match | 0.0096 ms | 0.0591 ms | 0.0673 ms | 72897 |
-| Incremental, 50% match | 0.0062 ms | 0.0572 ms | 0.0583 ms | 100364 |
-| Incremental, 75% match | 0.0062 ms | 0.0461 ms | 0.0563 ms | 104926 |
+| Incremental ordered top-K | 0.0605 ms | 0.0867 ms | 0.0882 ms | 16354 |
+| Full re-execution | 17.3426 ms | 24.1693 ms | 24.3811 ms | 57 |
+| Five subscribers | 0.0240 ms | 0.0828 ms | 0.0817 ms | 32994 |
+| Incremental, 25% match | 0.0097 ms | 0.0638 ms | 0.0657 ms | 70946 |
+| Incremental, 50% match | 0.0064 ms | 0.0474 ms | 0.0487 ms | 103431 |
+| Incremental, 75% match | 0.0063 ms | 0.0472 ms | 0.0473 ms | 101563 |
 
-Unordered limit early-stop cost reference: p50 0.0012 ms, p99 0.0018 ms over 1000 scans. Hand-rolled model scan, not a shipped library path; not order-preserving and not used for delivery.
+Unordered limit early-stop cost reference: p50 0.0013 ms, p99 0.0018 ms over 1000 scans. Hand-rolled model scan, not a shipped library path; not order-preserving and not used for delivery.
 
 ## Random-target write trace (middle/head splices)
 
 | Round | p50 ms | p99 ms | writes/s | deliveries | rebuilds |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0.1190 | 0.2174 | 8586 | 0 | 0 |
-| 2 | 0.1144 | 0.2017 | 8839 | 0 | 0 |
-| 3 | 0.1176 | 0.2195 | 8503 | 0 | 0 |
-| 4 | 0.1161 | 0.2133 | 8676 | 0 | 0 |
-| 5 | 0.1185 | 0.2259 | 8292 | 0 | 0 |
+| 1 | 0.1203 | 0.2248 | 8422 | 0 | 0 |
+| 2 | 0.1165 | 0.2107 | 8617 | 0 | 0 |
+| 3 | 0.1132 | 0.2125 | 8863 | 0 | 0 |
+| 4 | 0.1134 | 0.2092 | 8826 | 0 | 0 |
+| 5 | 0.1194 | 0.2268 | 8390 | 0 | 0 |
 
-- Pooled p50: **0.1168 ms**; pooled p99: **0.2195 ms**
-- Per-round p99 median: 0.2174 ms (min 0.2017, max 0.2259)
-- Median throughput: 8586 writes/s; median timed deliveries: 0; median cache rebuilds: 0
+- Pooled p50: **0.1170 ms**; pooled p99: **0.2162 ms**
+- Per-round p99 median: 0.2125 ms (min 0.2092, max 0.2268)
+- Median throughput: 8617 writes/s; median timed deliveries: 0; median cache rebuilds: 0
 - This trace updates a random row to an arbitrary 0–999 amount, so the shared sorted array splices at arbitrary middle/head positions. The spec gate above instead updates current top rows near the index tail and is kept unchanged.
 
 ## Memory, cold start, size
 
 | Measurement | Median |
 | --- | ---: |
-| Dataset fill | 74.0755 ms |
-| Cold start (create + fill + subscribe/index build) | 104.7639 ms |
+| Dataset fill | 74.8080 ms |
+| Cold start (create + fill + subscribe/index build) | 105.5116 ms |
 | Heap after fill + model | 33.3 MiB |
 | Heap after subscription | 34.9 MiB |
 | Subscription/index delta | 1.6 MiB |
-| Core gzip | 8775 B of 10240 B (within budget) |
-| Optional bananadb-offline gzip | 13652 B |
+| Core gzip | 8847 B of 10240 B (within budget) |
+| Optional bananadb-offline gzip | 13647 B |
 | Optional lokijs gzip | 20837 B |
 
 Heap figures include the independent array model used for validation, so they are not a pure production-memory measurement. Core includes the top-K path; the offline entry is reported separately.

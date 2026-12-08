@@ -81,10 +81,10 @@ with `permission` or `capability` and do not create a database.
   leaves the v1 database intact and a restorable copy; `readMigrationRecovery`
   and `restoreBackup` are the documented recovery path.
 - **The ordered top-50 gate passes.** Five quiet rounds over 100,000 orders
-  recorded per-round p99 **0.092–0.113 ms** and pooled p99 **0.1052 ms**
-  against the <16 ms gate and the 1 ms stretch, at a median **15,444
-  updates/s** (pooled p50 0.0650 ms). The same run measured the core at
-  **8.6 KiB (8,775 B) gzip** of the 10,240 B budget and **34.9 MiB** retained
+  recorded per-round p99 **0.0848–0.0920 ms** and pooled p99 **0.0882 ms**
+  against the <16 ms gate and the 1 ms stretch, at a median **16,354
+  updates/s** (pooled p50 0.0618 ms). The same run measured the core at
+  **8.6 KiB (8,847 B) gzip** of the 10,240 B budget and **34.9 MiB** retained
   heap after subscription, including the validation model. Node v22 on an
   Apple M5 Max; see `bench/TOP50.md` and `bench/results/top50.json`.
 

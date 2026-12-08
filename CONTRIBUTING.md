@@ -19,6 +19,8 @@ npm install
 | `npm run test:acceptance` | `node:test` acceptance suite (`tsx`) |
 | `npm run test:browser` | `esbuild` + Playwright Chromium run |
 | `npm run test:react` | React hook checks in Playwright Chromium |
+| `npm run test:demo` | Static leaderboard demo checks in Playwright Chromium |
+| `npm run build:demo` | Rebuild the static leaderboard demo bundle |
 | `npm run test:offline` | Build + Playwright Chromium offline suite |
 | `npm run test:fault` | Seeded interruption, quota, and corruption scenarios only |
 | `npm run test:upgrade` | Real v1 fixture migration, recovery, and downgrade checks |
@@ -32,6 +34,9 @@ npm install
 | `npm run test:rehearsal` | Real offline app: edit, kill, takeover, backup, and restore |
 | `npm run bench:release` | Five-round Node and browser release benchmark |
 | `npm run bench:top50` | Five-round incremental ordered top-50 benchmark |
+| `npm run bench:compare` | Cross-library live top-50 comparison |
+| `npm run bench:range` | Range-index read, write, and memory report |
+| `npm run bench:batch-index` | Batch commit cost and range-index rebuild threshold evidence |
 
 Targeted differential test runs:
 
