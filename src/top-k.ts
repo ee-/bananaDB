@@ -132,15 +132,16 @@ export class TopKSubscription implements IncrementalSubscription {
     const rows = this.#rows();
     const next: Key[] = [];
     if (this.#limit > 0) {
-      for (const entry of this.#index.iterate(
+      for (const position of this.#index.iterate(
         this.#direction,
         this.#lower,
         this.#upper,
       )) {
-        const row = rows.get(entry.key);
+        const key = this.#index.keyAt(position);
+        const row = rows.get(key);
         if (row === undefined) continue;
         if (!rowMatches(row, this.#conditions, this.#ranges)) continue;
-        next.push(entry.key);
+        next.push(key);
         if (next.length >= this.#limit) break;
       }
     }

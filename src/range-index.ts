@@ -25,11 +25,6 @@ export interface RangeIndexAccess {
   ) => readonly Key[] | undefined;
 }
 
-export interface RangeEntry {
-  readonly key: Key;
-  readonly value: Scalar;
-}
-
 export const rangeIndexStats = {
   builds: 0,
   indexedQueries: 0,
@@ -71,22 +66,23 @@ export function snapshotRange(field: string, bounds: unknown): RangePredicate {
   return predicate;
 }
 
-function compareEntry(entry: RangeEntry, value: Scalar, key: Key): number {
-  const primary = compareScalars(entry.value, value);
-  return primary !== 0 ? primary : compareKeys(entry.key, key);
-}
-
 /**
- * A lazily built sorted array for one collection field. Rows without the field
- * are absent because a range never matches a missing field. Entries use the
- * v0.1 field order and break ties by key ascending, matching `orderBy`.
+ * A lazily built sorted view of one collection field, stored as parallel key
+ * and value arrays so an indexed row costs two array slots instead of an
+ * entry object. Rows without the field are absent because a range never
+ * matches a missing field. Entries use the v0.1 field order and break ties by
+ * key ascending, matching `orderBy`.
+ *
+ * Positions are indexes into the parallel arrays; `select` returns a half-open
+ * window and `iterate` yields positions so reads do not allocate per entry.
  *
  * shortcut: sorted-array insert/delete is O(n); upgrade to a tree if indexed
  * field updates dominate a workload.
  */
 export class RangeIndex {
   readonly #field: string;
-  #entries: RangeEntry[] = [];
+  #keys: Key[] = [];
+  #values: Scalar[] = [];
   #built = false;
 
   constructor(field: string) {
@@ -107,34 +103,56 @@ export class RangeIndex {
   }
 
   #build(rows: RowMap): void {
-    const entries: RangeEntry[] = [];
+    const keys: Key[] = [];
+    const values: Scalar[] = [];
     for (const [key, row] of rows) {
       if (hasField(row, this.#field)) {
-        entries.push({ key, value: row[this.#field] });
+        keys.push(key);
+        values.push(row[this.#field]);
       }
     }
-    entries.sort((a, b) => {
-      const primary = compareScalars(a.value, b.value);
-      return primary !== 0 ? primary : compareKeys(a.key, b.key);
+    const order = new Uint32Array(keys.length);
+    for (let index = 0; index < order.length; index += 1) order[index] = index;
+    order.sort((a, b) => {
+      const primary = compareScalars(values[a]!, values[b]!);
+      return primary !== 0 ? primary : compareKeys(keys[a]!, keys[b]!);
     });
-    this.#entries = entries;
+    const sortedKeys: Key[] = new Array(keys.length);
+    const sortedValues: Scalar[] = new Array(values.length);
+    for (let index = 0; index < order.length; index += 1) {
+      const position = order[index]!;
+      sortedKeys[index] = keys[position]!;
+      sortedValues[index] = values[position]!;
+    }
+    this.#keys = sortedKeys;
+    this.#values = sortedValues;
   }
 
-  /** Entries whose value satisfies both bounds, in ascending field order. */
+  keyAt(position: number): Key {
+    return this.#keys[position]!;
+  }
+
+  valueAt(position: number): Scalar {
+    return this.#values[position]!;
+  }
+
+  /**
+   * Half-open `[start, end)` window of positions whose value satisfies both
+   * bounds, in ascending field order.
+   */
   select(
     rows: RowMap,
     lower: RangeBound | undefined,
     upper: RangeBound | undefined,
-  ): readonly RangeEntry[] {
+  ): readonly [number, number] {
     this.ensureBuilt(rows);
-    const entries = this.#entries;
     const start = lower === undefined ? 0 : this.#lowerBound(lower);
-    const end = upper === undefined ? entries.length : this.#upperBound(upper);
-    return start >= end ? [] : entries.slice(start, end);
+    const end = upper === undefined ? this.#keys.length : this.#upperBound(upper);
+    return start >= end ? [start, start] : [start, end];
   }
 
   /**
-   * Lazily walks entries in query order within both bounds.
+   * Lazily walks positions in query order within both bounds.
    * Ascending is value then key; descending is value descending with key
    * ascending inside each equal-value group.
    */
@@ -142,31 +160,28 @@ export class RangeIndex {
     direction: "asc" | "desc",
     lower: RangeBound | undefined,
     upper: RangeBound | undefined,
-  ): IterableIterator<RangeEntry> {
-    const entries = this.#entries;
+  ): IterableIterator<number> {
+    const values = this.#values;
     const start = lower === undefined ? 0 : this.#lowerBound(lower);
-    const end = upper === undefined ? entries.length : this.#upperBound(upper);
+    const end = upper === undefined ? this.#keys.length : this.#upperBound(upper);
     if (start >= end) return;
     if (direction === "asc") {
-      for (let index = start; index < end; index += 1) {
-        yield entries[index]!;
+      for (let position = start; position < end; position += 1) {
+        yield position;
       }
       return;
     }
-    let index = end;
-    while (index > start) {
-      const value = entries[index - 1]!.value;
-      let groupStart = index - 1;
-      while (
-        groupStart > start &&
-        compareScalars(entries[groupStart - 1]!.value, value) === 0
-      ) {
+    let position = end;
+    while (position > start) {
+      const value = values[position - 1]!;
+      let groupStart = position - 1;
+      while (groupStart > start && compareScalars(values[groupStart - 1]!, value) === 0) {
         groupStart -= 1;
       }
-      for (let entryIndex = groupStart; entryIndex < index; entryIndex += 1) {
-        yield entries[entryIndex]!;
+      for (let groupPosition = groupStart; groupPosition < position; groupPosition += 1) {
+        yield groupPosition;
       }
-      index = groupStart;
+      position = groupStart;
     }
   }
 
@@ -183,12 +198,12 @@ export class RangeIndex {
   }
 
   #lowerBound(bound: RangeBound): number {
-    const entries = this.#entries;
+    const values = this.#values;
     let low = 0;
-    let high = entries.length;
+    let high = values.length;
     while (low < high) {
       const middle = (low + high) >>> 1;
-      const order = compareScalars(entries[middle]!.value, bound.value);
+      const order = compareScalars(values[middle]!, bound.value);
       if (order > 0 || (order === 0 && bound.inclusive)) high = middle;
       else low = middle + 1;
     }
@@ -196,12 +211,12 @@ export class RangeIndex {
   }
 
   #upperBound(bound: RangeBound): number {
-    const entries = this.#entries;
+    const values = this.#values;
     let low = 0;
-    let high = entries.length;
+    let high = values.length;
     while (low < high) {
       const middle = (low + high) >>> 1;
-      const order = compareScalars(entries[middle]!.value, bound.value);
+      const order = compareScalars(values[middle]!, bound.value);
       if (order > 0 || (order === 0 && !bound.inclusive)) high = middle;
       else low = middle + 1;
     }
@@ -209,12 +224,15 @@ export class RangeIndex {
   }
 
   #entryPosition(value: Scalar, key: Key): number {
-    const entries = this.#entries;
+    const keys = this.#keys;
+    const values = this.#values;
     let low = 0;
-    let high = entries.length;
+    let high = keys.length;
     while (low < high) {
       const middle = (low + high) >>> 1;
-      if (compareEntry(entries[middle]!, value, key) < 0) low = middle + 1;
+      const primary = compareScalars(values[middle]!, value);
+      const order = primary !== 0 ? primary : compareKeys(keys[middle]!, key);
+      if (order < 0) low = middle + 1;
       else high = middle;
     }
     return low;
@@ -222,14 +240,18 @@ export class RangeIndex {
 
   #insert(value: Scalar, key: Key): void {
     const position = this.#entryPosition(value, key);
-    this.#entries.splice(position, 0, { key, value });
+    this.#keys.splice(position, 0, key);
+    this.#values.splice(position, 0, value);
   }
 
   #remove(value: Scalar, key: Key): void {
     const position = this.#entryPosition(value, key);
-    const entry = this.#entries[position];
-    if (entry !== undefined && entry.key === key && compareScalars(entry.value, value) === 0) {
-      this.#entries.splice(position, 1);
+    if (
+      this.#keys[position] === key &&
+      compareScalars(this.#values[position]!, value) === 0
+    ) {
+      this.#keys.splice(position, 1);
+      this.#values.splice(position, 1);
     }
   }
 }
