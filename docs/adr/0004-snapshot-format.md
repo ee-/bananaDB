@@ -16,7 +16,7 @@ boundaries without depending on IndexedDB, Web Crypto, or a checksum.
 
 ```ts
 {
-  format: "koidb-snapshot",
+  format: "bananadb-snapshot",
   formatVersion: 1,
   collections: [
     {

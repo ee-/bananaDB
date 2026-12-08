@@ -75,7 +75,7 @@ export interface SnapshotCollection {
  * `structuredClone`, and `postMessage`.
  */
 export interface Snapshot {
-  readonly format: "koidb-snapshot";
+  readonly format: "bananadb-snapshot";
   readonly formatVersion: number;
   readonly collections: readonly SnapshotCollection[];
 }

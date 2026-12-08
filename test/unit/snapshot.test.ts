@@ -26,7 +26,7 @@ test("snapshot exports plain data detached from database state", () => {
   const { db, rows } = seeded();
   const snapshot = db.snapshot();
 
-  assert.equal(snapshot.format, "koidb-snapshot");
+  assert.equal(snapshot.format, "bananadb-snapshot");
   assert.equal(snapshot.formatVersion, 1);
   assert.deepEqual(
     snapshot.collections.map((collection) => collection.name),
@@ -96,7 +96,7 @@ test("rejects a newer snapshot format and leaves the database empty", () => {
 test("an invalid record aborts the whole import", () => {
   const target = createDb();
   const snapshot = {
-    format: "koidb-snapshot",
+    format: "bananadb-snapshot",
     formatVersion: 1,
     collections: [
       { name: "rows", records: [{ id: "a", value: 1 }] },
@@ -111,7 +111,7 @@ test("an invalid record aborts the whole import", () => {
   assert.deepEqual(target.snapshot().collections, []);
 
   const duplicate = {
-    format: "koidb-snapshot",
+    format: "bananadb-snapshot",
     formatVersion: 1,
     collections: [{ name: "rows", records: [{ id: 1 }, { id: 1 }] }],
   };

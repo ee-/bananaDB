@@ -17,7 +17,7 @@ This document specifies the synchronous in-memory API exported from `@ee-/banana
 
 ```ts
 {
-  format: "koidb-snapshot",
+  format: "bananadb-snapshot",
   formatVersion: 1,
   collections: [
     { name: "orders", records: [{ id: "a", amount: 1 }, { id: 2, amount: 7 }] }

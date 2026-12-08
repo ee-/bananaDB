@@ -6,7 +6,7 @@ import {
   snapshotRecord,
 } from "./validate.js";
 
-export const SNAPSHOT_FORMAT = "koidb-snapshot";
+export const SNAPSHOT_FORMAT = "bananadb-snapshot";
 export const SNAPSHOT_FORMAT_VERSION = 1;
 
 function invalid(message: string): never {
