@@ -155,6 +155,8 @@ export const copyStats = {
 
 export function copyRecord(record: Row): Row {
   copyStats.records += 1;
-  // The input has already been validated as flat scalars, so a shallow copy has no aliasing.
-  return Object.fromEntries(Object.entries(record));
+  // Validation guaranteed flat scalar values, so a shallow spread has no
+  // aliasing. Spread defines own data properties, keeping an own "__proto__"
+  // key ordinary data, and it is far cheaper than an entries round-trip.
+  return { ...record };
 }
