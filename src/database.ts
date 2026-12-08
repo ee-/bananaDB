@@ -41,6 +41,12 @@ import {
   validateKey,
 } from "./validate.js";
 
+// Measured crossover (bench/batch-index.mjs): a 10,000- or 50,000-row index
+// reaches parity near 1,000 changed rows and rebuild wins clearly by 2,048.
+// Below 1,024 the splice path is cheaper on large indexes or the difference is
+// noise, and smaller indexes cannot change 1,024 rows in one commit.
+const RANGE_INDEX_REBUILD_THRESHOLD = 1024;
+
 interface CommitListener {
   active: boolean;
   readonly listener: (commit: CommitEvent) => void;
@@ -367,9 +373,14 @@ export class DatabaseImpl implements Database, QuerySubscriptionHost {
       }
       const indexes = this.#rangeIndexes.get(name);
       if (indexes !== undefined) {
-        for (const index of indexes.values()) {
-          for (const [id, delta] of deltas) {
-            index.applyDelta(id, delta.before, delta.after);
+        if (deltas.size > RANGE_INDEX_REBUILD_THRESHOLD) {
+          const rows = this.rowsOf(name);
+          for (const index of indexes.values()) index.rebuild(rows);
+        } else {
+          for (const index of indexes.values()) {
+            for (const [id, delta] of deltas) {
+              index.applyDelta(id, delta.before, delta.after);
+            }
           }
         }
       }
