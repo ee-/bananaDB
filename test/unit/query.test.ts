@@ -278,6 +278,16 @@ test("cursor pages on an ordered range use the index", () => {
       assert.ok(rangeIndexStats.indexedQueries > indexedBefore);
       assert.equal(rangeIndexStats.fullScanQueries, scansBefore);
     }
+
+    const words = newRows();
+    words.insert({ id: "m", value: "mango" });
+    words.insert({ id: "a", value: "apple" });
+    words.insert({ id: "k", value: "kiwi" });
+    words.insert({ id: "b", value: "banana" });
+    for (const direction of ["asc", "desc"] as const) {
+      const query = words.range("value", { gte: "b" }).orderBy("value", direction);
+      assert.deepEqual(pageThrough(query, 1), keys(query.exec()));
+    }
   } finally {
     setRangeIndexEnabled(true);
   }
