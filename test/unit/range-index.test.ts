@@ -19,6 +19,16 @@ function ids(rows: readonly Row[]): Key[] {
   return rows.map((row) => row.id);
 }
 
+function keysAt(index: RangeIndex, positions: Iterable<number>): Key[] {
+  return [...positions].map((position) => index.keyAt(position));
+}
+
+function windowKeys(index: RangeIndex, start: number, end: number): Key[] {
+  const keys: Key[] = [];
+  for (let position = start; position < end; position += 1) keys.push(index.keyAt(position));
+  return keys;
+}
+
 test("seeded range differential matches the independent model and full scan", () => {
   for (const seed of RANGE_SEEDS) {
     const result = runRangeDifferential(seed);
@@ -159,7 +169,7 @@ test("rebuild replaces a built index in one pass without another lazy build", ()
   index.ensureBuilt(rows);
   assert.equal(rangeIndexStats.builds, buildsBefore + 1);
   assert.deepEqual(
-    [...index.iterate("asc", undefined, undefined)].map((entry) => entry.key),
+    keysAt(index, index.iterate("asc", undefined, undefined)),
     ["a", "b", "d"],
   );
 
@@ -170,17 +180,44 @@ test("rebuild replaces a built index in one pass without another lazy build", ()
   index.rebuild(rows);
   assert.equal(rangeIndexStats.builds, buildsBefore + 1);
   assert.deepEqual(
-    [...index.iterate("asc", undefined, undefined)].map((entry) => [entry.key, entry.value]),
+    [...index.iterate("asc", undefined, undefined)].map((position) => [
+      index.keyAt(position),
+      index.valueAt(position),
+    ]),
     [["a", 2], ["e", 4], ["d", 9]],
   );
   assert.deepEqual(
-    [...index.iterate("desc", undefined, undefined)].map((entry) => entry.key),
+    keysAt(index, index.iterate("desc", undefined, undefined)),
     ["d", "e", "a"],
   );
+  const [start, end] = index.select(rows, { value: 4, inclusive: true }, undefined);
+  assert.deepEqual(windowKeys(index, start, end), ["e", "d"]);
+});
+
+test("select and iterate preserve tie order across equal values", () => {
+  const index = new RangeIndex("amount");
+  const rows = new Map<Key, Row>([
+    ["c", { id: "c", amount: 5 }],
+    ["a", { id: "a", amount: 5 }],
+    ["b", { id: "b", amount: 5 }],
+    ["n2", { id: "n2", amount: null }],
+    ["n1", { id: "n1", amount: null }],
+    ["x", { id: "x" }],
+  ]);
+  const [start, end] = index.select(rows, undefined, undefined);
+  assert.deepEqual(windowKeys(index, start, end), ["n1", "n2", "a", "b", "c"]);
   assert.deepEqual(
-    [...index.select(rows, { value: 4, inclusive: true }, undefined)].map((entry) => entry.key),
-    ["e", "d"],
+    keysAt(index, index.iterate("desc", undefined, undefined)),
+    ["a", "b", "c", "n1", "n2"],
   );
+  const [lowStart, lowEnd] = index.select(rows, { value: 5, inclusive: true }, undefined);
+  assert.deepEqual(windowKeys(index, lowStart, lowEnd), ["a", "b", "c"]);
+  assert.deepEqual(
+    keysAt(index, index.iterate("desc", { value: 5, inclusive: true }, undefined)),
+    ["a", "b", "c"],
+  );
+  const [upStart, upEnd] = index.select(rows, undefined, { value: 5, inclusive: true });
+  assert.deepEqual(windowKeys(index, upStart, upEnd), ["n1", "n2", "a", "b", "c"]);
 });
 
 test("rebuild leaves an unbuilt index lazy for the first query", () => {
@@ -189,10 +226,8 @@ test("rebuild leaves an unbuilt index lazy for the first query", () => {
   const buildsBefore = rangeIndexStats.builds;
   index.rebuild(rows);
   assert.equal(rangeIndexStats.builds, buildsBefore);
-  assert.deepEqual(
-    [...index.select(rows, undefined, undefined)].map((entry) => entry.key),
-    ["a"],
-  );
+  const [start, end] = index.select(rows, undefined, undefined);
+  assert.deepEqual(windowKeys(index, start, end), ["a"]);
   assert.equal(rangeIndexStats.builds, buildsBefore + 1);
 });
 
