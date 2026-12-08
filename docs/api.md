@@ -89,3 +89,12 @@ Subscriptions whose query has both `orderBy` and `limit` use an incremental orde
 - Deletes backfill from the index, batch cancellations produce no commit, and multiple subscribers share the index while keeping independent caches.
 - Full re-execution remains the correctness reference and the fallback for every unsupported shape: no `orderBy`, no `limit`, a disabled range index, a row without the sort field, transaction-created queries, and offline queries. This optimization adds no public API.
 - Reproducible via `npm run bench:top50`; see [TOP50.md](https://github.com/ee-/bananaDB/blob/main/bench/TOP50.md).
+
+## React (`@ee-/bananadb/react`)
+
+The optional `@ee-/bananadb/react` entry exports `useLiveQuery(query)`, a `useSyncExternalStore` subscription over the same query handle. React is a peer dependency (`>=18`); the core entry never imports it.
+
+- The first render reads `query.exec()`, and `getServerSnapshot` uses the same read for server rendering.
+- Mounting subscribes with `query.subscribe`; each later delivery replaces the snapshot and re-renders, and unmounting unsubscribes.
+- The snapshot is a stable array reference between data changes.
+- Define the query once or memoize it: a new query object creates a new subscription.

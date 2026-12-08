@@ -172,6 +172,8 @@ async function main(): Promise<void> {
         "dist/index.d.ts",
         "dist/offline/index.js",
         "dist/offline/index.d.ts",
+        "dist/react.js",
+        "dist/react.d.ts",
         "LICENSE",
         "README.md",
         "SECURITY.md",
@@ -227,11 +229,12 @@ async function main(): Promise<void> {
     await check("zero-runtime-dependencies", async () => {
       const dependencies = expectObject(manifest.dependencies ?? {}, "dependencies");
       assert.equal(Object.keys(dependencies).length, 0);
-      const peerDependencies = manifest.peerDependencies;
-      if (isRecord(peerDependencies) && Object.keys(peerDependencies).length > 0) {
-        throw new Error("package declares peer dependencies");
-      }
-      return "dependencies {} and no peer dependencies";
+      const peerDependencies = expectObject(manifest.peerDependencies ?? {}, "peerDependencies");
+      assert.deepEqual(peerDependencies, { react: ">=18" });
+      const peerMeta = expectObject(manifest.peerDependenciesMeta ?? {}, "peerDependenciesMeta");
+      const reactMeta = expectObject(peerMeta.react, "peerDependenciesMeta.react");
+      assert.equal(reactMeta.optional, true);
+      return "no runtime dependencies; optional react >=18 peer";
     });
 
     await check("engines", async () => {
@@ -251,15 +254,20 @@ async function main(): Promise<void> {
       const exportsMap = expectObject(manifest.exports, "exports");
       const core = expectObject(exportsMap["."], "exports['.']");
       const offline = expectObject(exportsMap["./offline"], "exports['./offline']");
+      const react = expectObject(exportsMap["./react"], "exports['./react']");
       assert.equal(core.types, "./dist/index.d.ts");
       assert.equal(core.import, "./dist/index.js");
       assert.equal(offline.types, "./dist/offline/index.d.ts");
       assert.equal(offline.import, "./dist/offline/index.js");
+      assert.equal(react.types, "./dist/react.d.ts");
+      assert.equal(react.import, "./dist/react.js");
       for (const path of [
         "dist/index.js",
         "dist/index.d.ts",
         "dist/offline/index.js",
         "dist/offline/index.d.ts",
+        "dist/react.js",
+        "dist/react.d.ts",
       ]) {
         const text = await readFile(join(installed, path), "utf8");
         if (text.length === 0) throw new Error(`${path} is empty`);
@@ -285,7 +293,12 @@ async function main(): Promise<void> {
         }
         for (const match of text.matchAll(/\bfrom\s+["']([^"']+)["']/g)) {
           const specifier = match[1];
-          if (specifier !== undefined && !specifier.startsWith(".")) {
+          const optionalReactEntry = relative(installed, file) === "dist/react.js";
+          if (
+            specifier !== undefined &&
+            !specifier.startsWith(".") &&
+            !(optionalReactEntry && specifier === "react")
+          ) {
             throw new Error(`${relative(installed, file)} has bare import ${specifier}`);
           }
         }

@@ -9,5 +9,5 @@
     "rootDir": "src"
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["src/offline/**"]
+  "exclude": ["src/offline/**", "src/react.ts"]
 }
