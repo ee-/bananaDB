@@ -80,17 +80,22 @@ await db.batch((tx) => {
 });
 ```
 
-See [offline mode](https://github.com/ee-/bananaDB/blob/main/docs/offline.md) and [browser support](docs/SUPPORT.md).
+See [offline mode](https://github.com/ee-/bananaDB/blob/main/docs/offline.md) and [browser support](docs/SUPPORT.md). The offline entry is window-only: it needs a browser window and is not supported in service workers, Web Workers, or Office add-in webviews. Use the in-memory core and move a `db.snapshot()` across those boundaries instead; see [recipes](https://github.com/ee-/bananaDB/blob/main/docs/recipes.md).
 
 ## Where it fits
 
-Games and simulations, Office.js add-ins, MV3 browser extensions, high-frequency live dashboards, and local-first single-user tools.
+Games and simulations, high-frequency live dashboards, and local-first single-user tools. The in-memory core also runs where the offline entry does not: MV3 service workers, Web Workers, and Office.js add-in webviews.
+
+- **MV3 extensions.** Chrome stops an idle service worker, which drops in-memory state. Save `db.snapshot()` to `chrome.storage.local` after each write and import it on wake. [Recipe](https://github.com/ee-/bananaDB/blob/main/docs/recipes.md#mv3-service-worker).
+- **Web Workers.** Send query specs and writes to one worker; receive rows or snapshots over `postMessage`. [Recipe](https://github.com/ee-/bananaDB/blob/main/docs/recipes.md#web-worker).
+- **Office.js add-ins.** The in-memory core runs in the add-in webview. Office on Mac uses WebKit/WKWebView, so offline mode is unsupported there. [Support](docs/SUPPORT.md).
 
 Records are flat objects of strings, finite numbers, booleans, and `null`. If you need SQL, joins, nested documents, multi-tab writes, or server sync, reach for a heavier engine.
 
 ## Go deeper
 
 [API reference](https://github.com/ee-/bananaDB/blob/main/docs/api.md) ·
+[Recipes](https://github.com/ee-/bananaDB/blob/main/docs/recipes.md) ·
 [Offline mode](https://github.com/ee-/bananaDB/blob/main/docs/offline.md) ·
 [Browser support](docs/SUPPORT.md) ·
 [Migration](MIGRATION.md) ·

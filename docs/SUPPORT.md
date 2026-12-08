@@ -19,12 +19,19 @@ and is supported only in the environments below.
 | In-memory core, browser | Supported | Bundled Playwright Chromium 1255 (Chrome for Testing 159.0.8154.6) on `ubuntu-latest`; local Chromium and Chrome Stable runs. | `npm run test:browser`, `npm run test:pack` |
 | Offline durable mode | Supported on tested desktop Chromium only | **Google Chrome Stable 158.0.8127.108**, macOS 26.5.2 (Darwin 25.5.0), arm64, Apple M5 Max (18 physical/logical cores, about 36 GiB RAM). Tested with Playwright persistent profiles through `channel: "chrome"` on 2026-12-04; the 2026-12-02 and 2026-12-03 runs used Chrome Stable 158.0.8127.89. | `bench/REFERENCE.md`, `npm run test:chrome:required`, `npm run test:rehearsal` |
 | Offline durable mode, CI | Supported as a Chromium check | Bundled Playwright Chromium 1255 (Chrome for Testing 159.0.8154.6) on `ubuntu-latest`, Node 20/22. | `npm run test:offline`, `npm run test:pack` |
+| Offline durable mode, service workers and Web Workers | Not supported (window-only) | Offline mode requires a browser window/document context and the persistent-storage APIs of that context. Worker globals are outside the supported and tested matrix. Use the in-memory core with `db.snapshot()` and `db.importSnapshot()` in workers and service workers. | [recipes](https://github.com/ee-/bananaDB/blob/main/docs/recipes.md) |
+| Offline durable mode, Office add-ins on Mac | Not supported | Office on Mac runs add-ins in Safari/WKWebView (WebKit), outside the tested desktop-Chromium matrix. The in-memory core can run in the add-in, but offline mode has no durability promise there. Office on Windows uses Edge WebView2, which is also outside the tested offline matrix. | [Microsoft webview table](https://learn.microsoft.com/en-us/office/dev/add-ins/concepts/browsers-used-by-office-web-add-ins), `docs/offline.md` |
 | Offline durable mode, Firefox/Safari/WebKit/mobile | Not supported in 1.0 | No capability matrix has been run. In-memory use may still work, but it is not a durable-data promise. | — |
 | Node file persistence | Not provided | The offline entry is browser-only; a Node context reports `capability`. | `src/offline`, `npm run test:pack` |
 | Server sync, multi-device replication, online multi-writer | Not provided | Out of scope for 1.0. | `ROADMAP.md` |
 
 A secure context is required for offline mode: HTTPS, or a loopback origin such
-as `http://127.0.0.1` during development. `probeOfflineSupport()` reports
+as `http://127.0.0.1` during development. Offline mode is window-only: the
+supported context is a browser window (document) on the tested desktop
+Chromium matrix. Service workers, dedicated and shared workers, and Office
+add-in webviews are not supported for offline mode. Use the in-memory core with
+snapshots there; see [the worker recipes](https://github.com/ee-/bananaDB/blob/main/docs/recipes.md).
+`probeOfflineSupport()` reports
 IndexedDB, Web Locks, the Persistent Storage API, persistent status, strict
 IndexedDB durability, and Web Crypto checksum capability. `createOfflineDb` and `openOfflineDb` request persistent
 storage and require strict durability; if the browser denies either, they fail

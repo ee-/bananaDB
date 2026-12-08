@@ -4,6 +4,12 @@
 
 ## Requirements and capability probing
 
+Offline mode is window-only. It requires a browser window (document) context and
+the persistent-storage APIs of that context. Service workers, dedicated and
+shared workers, and Office add-in webviews are not supported. For those
+contexts, use the in-memory core and move [snapshots](api.md#snapshots) across
+the boundary; see [recipes](recipes.md).
+
 Offline mode requires a secure context (HTTPS or loopback such as `http://127.0.0.1`) and a tested desktop Chromium environment. Other engines must pass the same capability matrix before they are supported. See [SUPPORT.md](SUPPORT.md) for the full browser/Node matrix and known limits.
 
 Creating and opening require IndexedDB, Web Locks, persistent storage permission, strict IndexedDB durability, and Web Crypto (`crypto.subtle`) for SHA-256 checksums:
