@@ -52,6 +52,7 @@
     "bench:report": "tsx bench/report.ts",
     "bench:range": "tsx --expose-gc bench/range-index.ts",
     "bench:top50": "tsx bench/top50.ts",
+    "bench:compare": "tsx bench/compare/run.ts",
     "bench:batch-scale": "tsx --expose-gc bench/batch-scale.mjs",
     "bench:index": "node --expose-gc bench/index-scale.mjs",
     "bench": "npm run bench:node && npm run bench:browser && npm run bench:report",

@@ -4,12 +4,12 @@
   <img alt="bananaDB" src="https://raw.githubusercontent.com/ee-/bananaDB/main/docs/assets/logo-light.svg" width="210" height="44" />
 </picture>
 
-**bananaDB** is a 5.4 KiB, zero-dependency JavaScript database with live queries, atomic multi-collection batches, boundary copies, and optional IndexedDB persistence. A live top-50 query over 100,000 rows takes 0.073 ms per update.
+**bananaDB** is a 7.0 KiB, zero-dependency JavaScript database with live queries, atomic multi-collection batches, boundary copies, and optional IndexedDB persistence. A live top-50 query over 100,000 rows takes 0.016 ms per update.
 
 Each `createDb()` returns an isolated, disposable in-memory store: synchronous, no global state, no `eval`, no Node built-ins. Runs in browsers (including MV3 extensions and webviews) and Node.js 20+.
 
 [![npm](https://img.shields.io/npm/v/@ee-/bananadb?color=f5d90a&labelColor=222)](https://www.npmjs.com/package/@ee-/bananadb)
-[![gzip size](https://img.shields.io/badge/gzip-5.4%20KiB-f5d90a?labelColor=222)](https://github.com/ee-/bananaDB/blob/main/bench/TOP50.md)
+[![gzip size](https://img.shields.io/badge/gzip-7.0%20KiB-f5d90a?labelColor=222)](https://github.com/ee-/bananaDB/blob/main/bench/COMPARE.md)
 [![dependencies](https://img.shields.io/badge/dependencies-0-f5d90a?labelColor=222)](package.json)
 
 ```sh
@@ -35,14 +35,17 @@ The listener runs synchronously with the current result, then only when the top 
 
 ## Fast where it counts
 
-Keeping a top-50 query live over 100,000 rows, one update at a time (Node, Apple M5 Max, 5 fresh processes):
+Live top-50 query over 100,000 rows, one update at a time (Node, 5 fresh processes):
 
-| | Median update |
-| --- | ---: |
-| **bananaDB, incremental** | **0.073 ms** |
-| Re-running the full query | 18.8 ms |
+| Library | Update (p50) | Cold start | Gzip |
+| --- | ---: | ---: | ---: |
+| **bananaDB** | **0.016 ms** | 79.3 ms | **7.0 KiB** |
+| Plain `Map` + sort | 5.44 ms | 12.3 ms | 0 KiB |
+| TinyBase | 6.62 ms | 263 ms | 15.4 KiB |
+| LokiJS | 8.25 ms | 538 ms | 20.3 KiB |
+| RxDB (memory, async) | 0.032 ms | 161 ms | 45.2 KiB |
 
-About 250× less work per update. Both rows measure bananaDB on the same workload, comparing the incremental path against full re-execution. Methodology and raw data: [bench/TOP50.md](https://github.com/ee-/bananaDB/blob/main/bench/TOP50.md). Reproduce with `npm run bench:top50`.
+Same dataset and verified top-50 output across all rows (RxDB is async with schema and replication primitives; Dexie is IndexedDB-only). Full report (p99, heap, versions): [bench/COMPARE.md](https://github.com/ee-/bananaDB/blob/main/bench/COMPARE.md). Reproduce: `npm run bench:compare`.
 
 ## Use with React
 

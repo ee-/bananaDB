@@ -1,0 +1,11 @@
+{
+  "name": "bananadb-bench-compare",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "lokijs": "1.5.12",
+    "rxdb": "latest",
+    "rxjs": "latest",
+    "tinybase": "latest"
+  }
+}
