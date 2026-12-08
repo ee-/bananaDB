@@ -146,6 +146,6 @@ The candidate targets used in the report are 2,000,000 point reads/s,
 The committed run's 10k read verdicts and all mixed-write verdicts are clear
 passes. The 100k read verdicts are provisional: they come from a single
 full-suite run with three timed repetitions per point case, the observed
-full-run Chromium native 100k spread reached ~36%, and the Koi 100k YCSB C
+full-run Chromium native 100k spread reached ~36%, and the bananaDB 100k YCSB C
 median moved across benchmark revisions. Treat 100k read margins below ~1.5×
 as noise, not proof of target attainment.

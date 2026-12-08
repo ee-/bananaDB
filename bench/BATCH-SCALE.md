@@ -269,7 +269,7 @@ separately below.
 
 **Size.** Same `bench/release-size.ts` yardstick, `src` through esbuild. Core
 17,285 B raw / 5,447 B gzip for the release and 17,393 B / 5,498 B for P0-1,
-or +108 B raw and +51 B gzip. koi-offline 43,255/12,796 → 43,309/12,814. lokijs
+or +108 B raw and +51 B gzip. bananadb-offline 43,255/12,796 → 43,309/12,814. lokijs
 is byte-identical at 82,415/20,806 and serves as the yardstick control. Neither
 documented circuit breaker tripped: core gzip is 5,498 B against 25 KB, and the
 160k P0-1 heap is 22.42 MB against 30 MB.

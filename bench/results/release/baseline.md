@@ -11,15 +11,15 @@ clock resolution ms: 0.0000410 [0.0000410..0.0000410] range 0 relative 0%
 
 | case | metric | median [min..max] range relative |
 | --- | --- | --- |
-| 100000\|ycsb-a\|koi | throughput | 842534.418 [520334.038..1010751.873] range 490417.835 relative 58.21% |
-| 100000\|ycsb-a\|koi | p50Ms | 0.001333 [0.001167..0.001833] range 0.000666 relative 49.96% |
-| 100000\|ycsb-a\|koi | p99Ms | 0.002500 [0.002250..0.003542] range 0.001292 relative 51.68% |
-| 100000\|ycsb-a\|koi | readThroughput | 421267.209 [260167.019..505375.937] range 245208.917 relative 58.21% |
-| 100000\|ycsb-a\|koi | readP50Ms | 0.001042 [0.000916..0.001375] range 0.000459 relative 44.05% |
-| 100000\|ycsb-a\|koi | readP99Ms | 0.001625 [0.001458..0.002292] range 0.000834 relative 51.32% |
-| 100000\|ycsb-a\|koi | updateThroughput | 421267.209 [260167.019..505375.937] range 245208.917 relative 58.21% |
-| 100000\|ycsb-a\|koi | updateP50Ms | 0.001833 [0.001708..0.002458] range 0.000750 relative 40.92% |
-| 100000\|ycsb-a\|koi | updateP99Ms | 0.002584 [0.002416..0.004333] range 0.001917 relative 74.19% |
+| 100000\|ycsb-a\|bananadb | throughput | 842534.418 [520334.038..1010751.873] range 490417.835 relative 58.21% |
+| 100000\|ycsb-a\|bananadb | p50Ms | 0.001333 [0.001167..0.001833] range 0.000666 relative 49.96% |
+| 100000\|ycsb-a\|bananadb | p99Ms | 0.002500 [0.002250..0.003542] range 0.001292 relative 51.68% |
+| 100000\|ycsb-a\|bananadb | readThroughput | 421267.209 [260167.019..505375.937] range 245208.917 relative 58.21% |
+| 100000\|ycsb-a\|bananadb | readP50Ms | 0.001042 [0.000916..0.001375] range 0.000459 relative 44.05% |
+| 100000\|ycsb-a\|bananadb | readP99Ms | 0.001625 [0.001458..0.002292] range 0.000834 relative 51.32% |
+| 100000\|ycsb-a\|bananadb | updateThroughput | 421267.209 [260167.019..505375.937] range 245208.917 relative 58.21% |
+| 100000\|ycsb-a\|bananadb | updateP50Ms | 0.001833 [0.001708..0.002458] range 0.000750 relative 40.92% |
+| 100000\|ycsb-a\|bananadb | updateP99Ms | 0.002584 [0.002416..0.004333] range 0.001917 relative 74.19% |
 | 100000\|ycsb-a\|lokijs | throughput | 41842.957 [38032.102..41976.817] range 3944.715 relative 9.427% |
 | 100000\|ycsb-a\|lokijs | p50Ms | 0.03554 [0.03375..0.04021] range 0.006458 relative 18.17% |
 | 100000\|ycsb-a\|lokijs | p99Ms | 0.06271 [0.06104..0.1640] range 0.1030 relative 164.2% |
@@ -38,15 +38,15 @@ clock resolution ms: 0.0000410 [0.0000410..0.0000410] range 0 relative 0%
 | 100000\|ycsb-a\|native | updateThroughput | 5721505.710 [2011021.605..7655502.392] range 5644480.787 relative 98.65% |
 | 100000\|ycsb-a\|native | updateP50Ms | 0.000250 [0.000166..0.000583] range 0.000417 relative 166.8% |
 | 100000\|ycsb-a\|native | updateP99Ms | 0.000667 [0.000500..0.001125] range 0.000625 relative 93.70% |
-| 100000\|ycsb-b\|koi | throughput | 1183587.593 [502863.881..1199322.383] range 696458.502 relative 58.84% |
-| 100000\|ycsb-b\|koi | p50Ms | 0.000875 [0.000875..0.001708] range 0.000833 relative 95.20% |
-| 100000\|ycsb-b\|koi | p99Ms | 0.002042 [0.001959..0.003875] range 0.001916 relative 93.83% |
-| 100000\|ycsb-b\|koi | readThroughput | 1127248.824 [478927.560..1142234.637] range 663307.077 relative 58.84% |
-| 100000\|ycsb-b\|koi | readP50Ms | 0.000875 [0.000875..0.001667] range 0.000792 relative 90.51% |
-| 100000\|ycsb-b\|koi | readP99Ms | 0.001417 [0.001375..0.002458] range 0.001083 relative 76.43% |
-| 100000\|ycsb-b\|koi | updateThroughput | 56338.769 [23936.321..57087.745] range 33151.425 relative 58.84% |
-| 100000\|ycsb-b\|koi | updateP50Ms | 0.001834 [0.001750..0.003458] range 0.001708 relative 93.13% |
-| 100000\|ycsb-b\|koi | updateP99Ms | 0.002625 [0.002542..0.006875] range 0.004333 relative 165.1% |
+| 100000\|ycsb-b\|bananadb | throughput | 1183587.593 [502863.881..1199322.383] range 696458.502 relative 58.84% |
+| 100000\|ycsb-b\|bananadb | p50Ms | 0.000875 [0.000875..0.001708] range 0.000833 relative 95.20% |
+| 100000\|ycsb-b\|bananadb | p99Ms | 0.002042 [0.001959..0.003875] range 0.001916 relative 93.83% |
+| 100000\|ycsb-b\|bananadb | readThroughput | 1127248.824 [478927.560..1142234.637] range 663307.077 relative 58.84% |
+| 100000\|ycsb-b\|bananadb | readP50Ms | 0.000875 [0.000875..0.001667] range 0.000792 relative 90.51% |
+| 100000\|ycsb-b\|bananadb | readP99Ms | 0.001417 [0.001375..0.002458] range 0.001083 relative 76.43% |
+| 100000\|ycsb-b\|bananadb | updateThroughput | 56338.769 [23936.321..57087.745] range 33151.425 relative 58.84% |
+| 100000\|ycsb-b\|bananadb | updateP50Ms | 0.001834 [0.001750..0.003458] range 0.001708 relative 93.13% |
+| 100000\|ycsb-b\|bananadb | updateP99Ms | 0.002625 [0.002542..0.006875] range 0.004333 relative 165.1% |
 | 100000\|ycsb-b\|lokijs | throughput | 292187.100 [258273.495..327598.092] range 69324.596 relative 23.73% |
 | 100000\|ycsb-b\|lokijs | p50Ms | 0.000792 [0.000750..0.000875] range 0.000125 relative 15.78% |
 | 100000\|ycsb-b\|lokijs | p99Ms | 0.04996 [0.04592..0.05396] range 0.008041 relative 16.10% |
@@ -65,15 +65,15 @@ clock resolution ms: 0.0000410 [0.0000410..0.0000410] range 0 relative 0%
 | 100000\|ycsb-b\|native | updateThroughput | 1226650.266 [297181.397..1838380.834] range 1541199.438 relative 125.6% |
 | 100000\|ycsb-b\|native | updateP50Ms | 0.000167 [0.0000840..0.000667] range 0.000583 relative 349.1% |
 | 100000\|ycsb-b\|native | updateP99Ms | 0.000458 [0.000417..0.001209] range 0.000792 relative 172.9% |
-| 100000\|ycsb-c\|koi | throughput | 1084874.075 [933275.949..1257386.043] range 324110.093 relative 29.88% |
-| 100000\|ycsb-c\|koi | p50Ms | 0.000958 [0.000834..0.001042] range 0.000208 relative 21.71% |
-| 100000\|ycsb-c\|koi | p99Ms | 0.001500 [0.001334..0.001666] range 0.000332 relative 22.13% |
-| 100000\|ycsb-c\|koi | readThroughput | 1084874.075 [933275.949..1257386.043] range 324110.093 relative 29.88% |
-| 100000\|ycsb-c\|koi | readP50Ms | 0.000958 [0.000834..0.001042] range 0.000208 relative 21.71% |
-| 100000\|ycsb-c\|koi | readP99Ms | 0.001500 [0.001334..0.001666] range 0.000332 relative 22.13% |
-| 100000\|ycsb-c\|koi | updateThroughput | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-c\|koi | updateP50Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-c\|koi | updateP99Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-c\|bananadb | throughput | 1084874.075 [933275.949..1257386.043] range 324110.093 relative 29.88% |
+| 100000\|ycsb-c\|bananadb | p50Ms | 0.000958 [0.000834..0.001042] range 0.000208 relative 21.71% |
+| 100000\|ycsb-c\|bananadb | p99Ms | 0.001500 [0.001334..0.001666] range 0.000332 relative 22.13% |
+| 100000\|ycsb-c\|bananadb | readThroughput | 1084874.075 [933275.949..1257386.043] range 324110.093 relative 29.88% |
+| 100000\|ycsb-c\|bananadb | readP50Ms | 0.000958 [0.000834..0.001042] range 0.000208 relative 21.71% |
+| 100000\|ycsb-c\|bananadb | readP99Ms | 0.001500 [0.001334..0.001666] range 0.000332 relative 22.13% |
+| 100000\|ycsb-c\|bananadb | updateThroughput | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-c\|bananadb | updateP50Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-c\|bananadb | updateP99Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|ycsb-c\|lokijs | throughput | 1180855.382 [1033282.459..1324141.584] range 290859.125 relative 24.63% |
 | 100000\|ycsb-c\|lokijs | p50Ms | 0.000708 [0.000667..0.000750] range 0.0000830 relative 11.72% |
 | 100000\|ycsb-c\|lokijs | p99Ms | 0.001125 [0.001041..0.001375] range 0.000334 relative 29.69% |
@@ -92,15 +92,15 @@ clock resolution ms: 0.0000410 [0.0000410..0.0000410] range 0 relative 0%
 | 100000\|ycsb-c\|native | updateThroughput | 0 [0..0] range 0 relative 0% |
 | 100000\|ycsb-c\|native | updateP50Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|ycsb-c\|native | updateP99Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-a\|koi | throughput | 1446914.079 [795364.573..1456592.771] range 661228.198 relative 45.70% |
-| 10000\|ycsb-a\|koi | p50Ms | 0.000833 [0.000833..0.001166] range 0.000333 relative 39.98% |
-| 10000\|ycsb-a\|koi | p99Ms | 0.001750 [0.001667..0.002500] range 0.000833 relative 47.60% |
-| 10000\|ycsb-a\|koi | readThroughput | 723457.039 [397682.286..728296.385] range 330614.099 relative 45.70% |
-| 10000\|ycsb-a\|koi | readP50Ms | 0.000334 [0.000333..0.000709] range 0.000376 relative 112.6% |
-| 10000\|ycsb-a\|koi | readP99Ms | 0.000917 [0.000917..0.001458] range 0.000541 relative 59.00% |
-| 10000\|ycsb-a\|koi | updateThroughput | 723457.039 [397682.286..728296.385] range 330614.099 relative 45.70% |
-| 10000\|ycsb-a\|koi | updateP50Ms | 0.000917 [0.000916..0.001459] range 0.000543 relative 59.21% |
-| 10000\|ycsb-a\|koi | updateP99Ms | 0.001834 [0.001750..0.002625] range 0.000875 relative 47.71% |
+| 10000\|ycsb-a\|bananadb | throughput | 1446914.079 [795364.573..1456592.771] range 661228.198 relative 45.70% |
+| 10000\|ycsb-a\|bananadb | p50Ms | 0.000833 [0.000833..0.001166] range 0.000333 relative 39.98% |
+| 10000\|ycsb-a\|bananadb | p99Ms | 0.001750 [0.001667..0.002500] range 0.000833 relative 47.60% |
+| 10000\|ycsb-a\|bananadb | readThroughput | 723457.039 [397682.286..728296.385] range 330614.099 relative 45.70% |
+| 10000\|ycsb-a\|bananadb | readP50Ms | 0.000334 [0.000333..0.000709] range 0.000376 relative 112.6% |
+| 10000\|ycsb-a\|bananadb | readP99Ms | 0.000917 [0.000917..0.001458] range 0.000541 relative 59.00% |
+| 10000\|ycsb-a\|bananadb | updateThroughput | 723457.039 [397682.286..728296.385] range 330614.099 relative 45.70% |
+| 10000\|ycsb-a\|bananadb | updateP50Ms | 0.000917 [0.000916..0.001459] range 0.000543 relative 59.21% |
+| 10000\|ycsb-a\|bananadb | updateP99Ms | 0.001834 [0.001750..0.002625] range 0.000875 relative 47.71% |
 | 10000\|ycsb-a\|lokijs | throughput | 273495.729 [191561.732..284550.874] range 92989.142 relative 34.00% |
 | 10000\|ycsb-a\|lokijs | p50Ms | 0.005084 [0.004958..0.006416] range 0.001458 relative 28.68% |
 | 10000\|ycsb-a\|lokijs | p99Ms | 0.009416 [0.008625..0.01508] range 0.006458 relative 68.59% |
@@ -119,15 +119,15 @@ clock resolution ms: 0.0000410 [0.0000410..0.0000410] range 0 relative 0%
 | 10000\|ycsb-a\|native | updateThroughput | 18979581.766 [5966908.124..20860792.801] range 14893884.676 relative 78.47% |
 | 10000\|ycsb-a\|native | updateP50Ms | 0.0000420 [0.0000420..0.000167] range 0.000125 relative 297.6% |
 | 10000\|ycsb-a\|native | updateP99Ms | 0.000208 [0.000167..0.000584] range 0.000417 relative 200.5% |
-| 10000\|ycsb-b\|koi | throughput | 1859282.036 [1088771.140..1963886.324] range 875115.183 relative 47.07% |
-| 10000\|ycsb-b\|koi | p50Ms | 0.000541 [0.000500..0.000875] range 0.000375 relative 69.32% |
-| 10000\|ycsb-b\|koi | p99Ms | 0.001667 [0.001417..0.002458] range 0.001041 relative 62.45% |
-| 10000\|ycsb-b\|koi | readThroughput | 1766132.006 [1034223.706..1865495.619] range 831271.913 relative 47.07% |
-| 10000\|ycsb-b\|koi | readP50Ms | 0.000500 [0.000500..0.000834] range 0.000334 relative 66.80% |
-| 10000\|ycsb-b\|koi | readP99Ms | 0.000917 [0.000834..0.001500] range 0.000666 relative 72.63% |
-| 10000\|ycsb-b\|koi | updateThroughput | 93150.030 [54547.434..98390.705] range 43843.271 relative 47.07% |
-| 10000\|ycsb-b\|koi | updateP50Ms | 0.001541 [0.001333..0.002083] range 0.000750 relative 48.67% |
-| 10000\|ycsb-b\|koi | updateP99Ms | 0.002167 [0.001917..0.005958] range 0.004041 relative 186.5% |
+| 10000\|ycsb-b\|bananadb | throughput | 1859282.036 [1088771.140..1963886.324] range 875115.183 relative 47.07% |
+| 10000\|ycsb-b\|bananadb | p50Ms | 0.000541 [0.000500..0.000875] range 0.000375 relative 69.32% |
+| 10000\|ycsb-b\|bananadb | p99Ms | 0.001667 [0.001417..0.002458] range 0.001041 relative 62.45% |
+| 10000\|ycsb-b\|bananadb | readThroughput | 1766132.006 [1034223.706..1865495.619] range 831271.913 relative 47.07% |
+| 10000\|ycsb-b\|bananadb | readP50Ms | 0.000500 [0.000500..0.000834] range 0.000334 relative 66.80% |
+| 10000\|ycsb-b\|bananadb | readP99Ms | 0.000917 [0.000834..0.001500] range 0.000666 relative 72.63% |
+| 10000\|ycsb-b\|bananadb | updateThroughput | 93150.030 [54547.434..98390.705] range 43843.271 relative 47.07% |
+| 10000\|ycsb-b\|bananadb | updateP50Ms | 0.001541 [0.001333..0.002083] range 0.000750 relative 48.67% |
+| 10000\|ycsb-b\|bananadb | updateP99Ms | 0.002167 [0.001917..0.005958] range 0.004041 relative 186.5% |
 | 10000\|ycsb-b\|lokijs | throughput | 1348981.519 [1032151.520..1403348.052] range 371196.532 relative 27.52% |
 | 10000\|ycsb-b\|lokijs | p50Ms | 0.000416 [0.000375..0.000583] range 0.000208 relative 50.00% |
 | 10000\|ycsb-b\|lokijs | p99Ms | 0.007292 [0.006875..0.008084] range 0.001209 relative 16.58% |
@@ -146,15 +146,15 @@ clock resolution ms: 0.0000410 [0.0000410..0.0000410] range 0 relative 0%
 | 10000\|ycsb-b\|native | updateThroughput | 2792869.171 [2025122.705..2944773.737] range 919651.032 relative 32.93% |
 | 10000\|ycsb-b\|native | updateP50Ms | 0.0000420 [0.0000420..0.0000830] range 0.0000410 relative 97.62% |
 | 10000\|ycsb-b\|native | updateP99Ms | 0.000167 [0.000125..0.000416] range 0.000291 relative 174.3% |
-| 10000\|ycsb-c\|koi | throughput | 1745239.811 [857678.649..1864571.278] range 1006892.629 relative 57.69% |
-| 10000\|ycsb-c\|koi | p50Ms | 0.000541 [0.000500..0.001083] range 0.000583 relative 107.8% |
-| 10000\|ycsb-c\|koi | p99Ms | 0.000917 [0.000875..0.001750] range 0.000875 relative 95.42% |
-| 10000\|ycsb-c\|koi | readThroughput | 1745239.811 [857678.649..1864571.278] range 1006892.629 relative 57.69% |
-| 10000\|ycsb-c\|koi | readP50Ms | 0.000541 [0.000500..0.001083] range 0.000583 relative 107.8% |
-| 10000\|ycsb-c\|koi | readP99Ms | 0.000917 [0.000875..0.001750] range 0.000875 relative 95.42% |
-| 10000\|ycsb-c\|koi | updateThroughput | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-c\|koi | updateP50Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-c\|koi | updateP99Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-c\|bananadb | throughput | 1745239.811 [857678.649..1864571.278] range 1006892.629 relative 57.69% |
+| 10000\|ycsb-c\|bananadb | p50Ms | 0.000541 [0.000500..0.001083] range 0.000583 relative 107.8% |
+| 10000\|ycsb-c\|bananadb | p99Ms | 0.000917 [0.000875..0.001750] range 0.000875 relative 95.42% |
+| 10000\|ycsb-c\|bananadb | readThroughput | 1745239.811 [857678.649..1864571.278] range 1006892.629 relative 57.69% |
+| 10000\|ycsb-c\|bananadb | readP50Ms | 0.000541 [0.000500..0.001083] range 0.000583 relative 107.8% |
+| 10000\|ycsb-c\|bananadb | readP99Ms | 0.000917 [0.000875..0.001750] range 0.000875 relative 95.42% |
+| 10000\|ycsb-c\|bananadb | updateThroughput | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-c\|bananadb | updateP50Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-c\|bananadb | updateP99Ms | 0 [0..0] range 0 relative 0% |
 | 10000\|ycsb-c\|lokijs | throughput | 2335476.620 [1308304.737..2491776.256] range 1183471.519 relative 50.67% |
 | 10000\|ycsb-c\|lokijs | p50Ms | 0.000375 [0.000375..0.000792] range 0.000417 relative 111.2% |
 | 10000\|ycsb-c\|lokijs | p99Ms | 0.000708 [0.000542..0.001333] range 0.000791 relative 111.7% |
@@ -178,11 +178,11 @@ clock resolution ms: 0.0000410 [0.0000410..0.0000410] range 0 relative 0%
 
 | case | metric | median [min..max] range relative |
 | --- | --- | --- |
-| 100000\|koi | meanMs | 0.002138 [0.001988..0.002471] range 0.000483 relative 22.61% |
-| 100000\|koi | p50Ms | 0.001125 [0.001042..0.001167] range 0.000125 relative 11.11% |
-| 100000\|koi | p99Ms | 0.02000 [0.01717..0.02579] range 0.008625 relative 43.13% |
-| 100000\|koi | minMs | 0.001083 [0.00100..0.001125] range 0.000125 relative 11.54% |
-| 100000\|koi | maxMs | 0.02000 [0.01717..0.02579] range 0.008625 relative 43.13% |
+| 100000\|bananadb | meanMs | 0.002138 [0.001988..0.002471] range 0.000483 relative 22.61% |
+| 100000\|bananadb | p50Ms | 0.001125 [0.001042..0.001167] range 0.000125 relative 11.11% |
+| 100000\|bananadb | p99Ms | 0.02000 [0.01717..0.02579] range 0.008625 relative 43.13% |
+| 100000\|bananadb | minMs | 0.001083 [0.00100..0.001125] range 0.000125 relative 11.54% |
+| 100000\|bananadb | maxMs | 0.02000 [0.01717..0.02579] range 0.008625 relative 43.13% |
 | 100000\|lokijs | meanMs | 0.01171 [0.01074..0.01314] range 0.002394 relative 20.44% |
 | 100000\|lokijs | p50Ms | 0.006416 [0.005750..0.007042] range 0.001292 relative 20.14% |
 | 100000\|lokijs | p99Ms | 0.08321 [0.07475..0.09775] range 0.02300 relative 27.64% |
@@ -193,11 +193,11 @@ clock resolution ms: 0.0000410 [0.0000410..0.0000410] range 0 relative 0%
 | 100000\|native | p99Ms | 0.01413 [0.008083..0.01533] range 0.007250 relative 51.33% |
 | 100000\|native | minMs | 0.0000830 [0.0000410..0.0000830] range 0.0000420 relative 50.60% |
 | 100000\|native | maxMs | 0.01413 [0.008083..0.01533] range 0.007250 relative 51.33% |
-| 10000\|koi | meanMs | 0.002387 [0.002248..0.003052] range 0.000804 relative 33.67% |
-| 10000\|koi | p50Ms | 0.001209 [0.001167..0.001583] range 0.000416 relative 34.41% |
-| 10000\|koi | p99Ms | 0.02063 [0.01846..0.02508] range 0.006625 relative 32.12% |
-| 10000\|koi | minMs | 0.001083 [0.001042..0.001458] range 0.000416 relative 38.41% |
-| 10000\|koi | maxMs | 0.02063 [0.01846..0.02508] range 0.006625 relative 32.12% |
+| 10000\|bananadb | meanMs | 0.002387 [0.002248..0.003052] range 0.000804 relative 33.67% |
+| 10000\|bananadb | p50Ms | 0.001209 [0.001167..0.001583] range 0.000416 relative 34.41% |
+| 10000\|bananadb | p99Ms | 0.02063 [0.01846..0.02508] range 0.006625 relative 32.12% |
+| 10000\|bananadb | minMs | 0.001083 [0.001042..0.001458] range 0.000416 relative 38.41% |
+| 10000\|bananadb | maxMs | 0.02063 [0.01846..0.02508] range 0.006625 relative 32.12% |
 | 10000\|lokijs | meanMs | 0.01228 [0.01141..0.01953] range 0.008127 relative 66.16% |
 | 10000\|lokijs | p50Ms | 0.006708 [0.006417..0.007958] range 0.001541 relative 22.97% |
 | 10000\|lokijs | p99Ms | 0.08817 [0.07029..0.1625] range 0.09221 relative 104.6% |
@@ -213,18 +213,18 @@ clock resolution ms: 0.0000410 [0.0000410..0.0000410] range 0 relative 0%
 
 | case | metric | median [min..max] range relative |
 | --- | --- | --- |
-| 100000\|koi | throughput | 1998476.162 [1778100.460..2014188.305] range 236087.845 relative 11.81% |
-| 100000\|koi | p50Ms | 0.000375 [0.000375..0.000375] range 3.64e-12 relative 9.701e-7% |
-| 100000\|koi | p99Ms | 0.000750 [0.000709..0.000833] range 0.000124 relative 16.53% |
+| 100000\|bananadb | throughput | 1998476.162 [1778100.460..2014188.305] range 236087.845 relative 11.81% |
+| 100000\|bananadb | p50Ms | 0.000375 [0.000375..0.000375] range 3.64e-12 relative 9.701e-7% |
+| 100000\|bananadb | p99Ms | 0.000750 [0.000709..0.000833] range 0.000124 relative 16.53% |
 | 100000\|lokijs | throughput | 466478.559 [422410.124..489272.696] range 66862.572 relative 14.33% |
 | 100000\|lokijs | p50Ms | 0.002000 [0.001958..0.002250] range 0.000292 relative 14.60% |
 | 100000\|lokijs | p99Ms | 0.002791 [0.002583..0.003500] range 0.000917 relative 32.86% |
 | 100000\|native | throughput | 28653631.748 [28015457.809..31683168.317] range 3667710.508 relative 12.80% |
 | 100000\|native | p50Ms | 0.0000420 [0.0000410..0.0000420] range 0.00000100 relative 2.381% |
 | 100000\|native | p99Ms | 0.000125 [0.0000840..0.000166] range 0.0000820 relative 65.60% |
-| 10000\|koi | throughput | 2064392.106 [1708549.771..2253330.704] range 544780.933 relative 26.39% |
-| 10000\|koi | p50Ms | 0.000375 [0.000334..0.000458] range 0.000124 relative 33.07% |
-| 10000\|koi | p99Ms | 0.000708 [0.000708..0.000958] range 0.000250 relative 35.31% |
+| 10000\|bananadb | throughput | 2064392.106 [1708549.771..2253330.704] range 544780.933 relative 26.39% |
+| 10000\|bananadb | p50Ms | 0.000375 [0.000334..0.000458] range 0.000124 relative 33.07% |
+| 10000\|bananadb | p99Ms | 0.000708 [0.000708..0.000958] range 0.000250 relative 35.31% |
 | 10000\|lokijs | throughput | 538865.688 [358908.018..566932.248] range 208024.230 relative 38.60% |
 | 10000\|lokijs | p50Ms | 0.001708 [0.001667..0.002459] range 0.000792 relative 46.37% |
 | 10000\|lokijs | p99Ms | 0.002333 [0.002209..0.005875] range 0.003666 relative 157.1% |
@@ -236,18 +236,18 @@ clock resolution ms: 0.0000410 [0.0000410..0.0000410] range 0 relative 0%
 
 | case | metric | median [min..max] range relative |
 | --- | --- | --- |
-| 100000\|koi | throughput | 1494084.360 [1371181.696..1599029.964] range 227848.268 relative 15.25% |
-| 100000\|koi | p50Ms | 0.000459 [0.000375..0.000500] range 0.000125 relative 27.23% |
-| 100000\|koi | p99Ms | 0.000916 [0.000708..0.001000] range 0.000292 relative 31.88% |
+| 100000\|bananadb | throughput | 1494084.360 [1371181.696..1599029.964] range 227848.268 relative 15.25% |
+| 100000\|bananadb | p50Ms | 0.000459 [0.000375..0.000500] range 0.000125 relative 27.23% |
+| 100000\|bananadb | p99Ms | 0.000916 [0.000708..0.001000] range 0.000292 relative 31.88% |
 | 100000\|lokijs | throughput | 415961.482 [396355.181..427687.414] range 31332.233 relative 7.532% |
 | 100000\|lokijs | p50Ms | 0.002292 [0.002208..0.002375] range 0.000167 relative 7.286% |
 | 100000\|lokijs | p99Ms | 0.003125 [0.002834..0.003417] range 0.000583 relative 18.66% |
 | 100000\|native | throughput | 8801364.211 [8074012.861..9277694.382] range 1203681.521 relative 13.68% |
 | 100000\|native | p50Ms | 0.0000420 [0.0000420..0.0000420] range 0 relative 0% |
 | 100000\|native | p99Ms | 0.000167 [0.000125..0.000167] range 0.0000420 relative 25.15% |
-| 10000\|koi | throughput | 2080750.385 [1273141.981..2161821.412] range 888679.431 relative 42.71% |
-| 10000\|koi | p50Ms | 0.000375 [0.000375..0.000583] range 0.000208 relative 55.47% |
-| 10000\|koi | p99Ms | 0.000791 [0.000625..0.001166] range 0.000541 relative 68.39% |
+| 10000\|bananadb | throughput | 2080750.385 [1273141.981..2161821.412] range 888679.431 relative 42.71% |
+| 10000\|bananadb | p50Ms | 0.000375 [0.000375..0.000583] range 0.000208 relative 55.47% |
+| 10000\|bananadb | p99Ms | 0.000791 [0.000625..0.001166] range 0.000541 relative 68.39% |
 | 10000\|lokijs | throughput | 500189.134 [387719.001..520067.006] range 132348.006 relative 26.46% |
 | 10000\|lokijs | p50Ms | 0.001833 [0.001792..0.002458] range 0.000666 relative 36.33% |
 | 10000\|lokijs | p99Ms | 0.002459 [0.002292..0.004375] range 0.002083 relative 84.71% |
@@ -259,18 +259,18 @@ clock resolution ms: 0.0000410 [0.0000410..0.0000410] range 0 relative 0%
 
 | case | metric | median [min..max] range relative |
 | --- | --- | --- |
-| 100000\|koi | elapsedMs | 317.502 [304.922..340.370] range 35.448 relative 11.16% |
-| 100000\|koi | p50RoundMs | 62.107 [59.157..66.951] range 7.794 relative 12.55% |
-| 100000\|koi | p99RoundMs | 66.202 [62.688..76.330] range 13.641 relative 20.61% |
+| 100000\|bananadb | elapsedMs | 317.502 [304.922..340.370] range 35.448 relative 11.16% |
+| 100000\|bananadb | p50RoundMs | 62.107 [59.157..66.951] range 7.794 relative 12.55% |
+| 100000\|bananadb | p99RoundMs | 66.202 [62.688..76.330] range 13.641 relative 20.61% |
 | 100000\|lokijs | elapsedMs | 259.849 [259.315..266.397] range 7.082 relative 2.725% |
 | 100000\|lokijs | p50RoundMs | 49.357 [49.204..49.872] range 0.6673 relative 1.352% |
 | 100000\|lokijs | p99RoundMs | 63.669 [62.363..65.993] range 3.630 relative 5.702% |
 | 100000\|native | elapsedMs | 60.994 [59.427..69.539] range 10.112 relative 16.58% |
 | 100000\|native | p50RoundMs | 12.254 [11.797..13.675] range 1.878 relative 15.33% |
 | 100000\|native | p99RoundMs | 12.681 [12.029..15.243] range 3.213 relative 25.34% |
-| 10000\|koi | elapsedMs | 22.057 [17.761..52.351] range 34.590 relative 156.8% |
-| 10000\|koi | p50RoundMs | 4.265 [3.485..10.282] range 6.797 relative 159.4% |
-| 10000\|koi | p99RoundMs | 5.390 [3.717..12.672] range 8.956 relative 166.2% |
+| 10000\|bananadb | elapsedMs | 22.057 [17.761..52.351] range 34.590 relative 156.8% |
+| 10000\|bananadb | p50RoundMs | 4.265 [3.485..10.282] range 6.797 relative 159.4% |
+| 10000\|bananadb | p99RoundMs | 5.390 [3.717..12.672] range 8.956 relative 166.2% |
 | 10000\|lokijs | elapsedMs | 24.210 [22.726..32.457] range 9.731 relative 40.19% |
 | 10000\|lokijs | p50RoundMs | 4.570 [4.118..5.872] range 1.754 relative 38.37% |
 | 10000\|lokijs | p99RoundMs | 6.828 [5.459..8.390] range 2.931 relative 42.93% |
@@ -278,7 +278,7 @@ clock resolution ms: 0.0000410 [0.0000410..0.0000410] range 0 relative 0%
 | 10000\|native | p50RoundMs | 0.9318 [0.9024..1.204] range 0.3020 relative 32.41% |
 | 10000\|native | p99RoundMs | 0.9910 [0.9271..1.316] range 0.3888 relative 39.23% |
 
-### Retained memory (Koi, bytes)
+### Retained memory (bananaDB, bytes)
 
 | case | metric | median [min..max] range relative |
 | --- | --- | --- |
@@ -301,15 +301,15 @@ clock resolution ms: 0.1000 [0.1000..0.1000] range 0 relative 0%
 
 | case | metric | median [min..max] range relative |
 | --- | --- | --- |
-| 100000\|ycsb-a\|koi | throughput | 1290322.581 [1265822.782..1345291.468] range 79468.686 relative 6.159% |
-| 100000\|ycsb-a\|koi | p50Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-a\|koi | p99Ms | 0.1000 [0.1000..0.1000] range 0 relative 0% |
-| 100000\|ycsb-a\|koi | readThroughput | 645161.290 [632911.391..672645.734] range 39734.343 relative 6.159% |
-| 100000\|ycsb-a\|koi | readP50Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-a\|koi | readP99Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-a\|koi | updateThroughput | 645161.290 [632911.391..672645.734] range 39734.343 relative 6.159% |
-| 100000\|ycsb-a\|koi | updateP50Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-a\|koi | updateP99Ms | 0.1000 [0.1000..0.1000] range 0 relative 0% |
+| 100000\|ycsb-a\|bananadb | throughput | 1290322.581 [1265822.782..1345291.468] range 79468.686 relative 6.159% |
+| 100000\|ycsb-a\|bananadb | p50Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-a\|bananadb | p99Ms | 0.1000 [0.1000..0.1000] range 0 relative 0% |
+| 100000\|ycsb-a\|bananadb | readThroughput | 645161.290 [632911.391..672645.734] range 39734.343 relative 6.159% |
+| 100000\|ycsb-a\|bananadb | readP50Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-a\|bananadb | readP99Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-a\|bananadb | updateThroughput | 645161.290 [632911.391..672645.734] range 39734.343 relative 6.159% |
+| 100000\|ycsb-a\|bananadb | updateP50Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-a\|bananadb | updateP99Ms | 0.1000 [0.1000..0.1000] range 0 relative 0% |
 | 100000\|ycsb-a\|lokijs | throughput | 41782.730 [40466.716..43664.944] range 3198.228 relative 7.654% |
 | 100000\|ycsb-a\|lokijs | p50Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|ycsb-a\|lokijs | p99Ms | 0.1000 [0.1000..0.2000] range 0.1000 relative 100.0% |
@@ -328,15 +328,15 @@ clock resolution ms: 0.1000 [0.1000..0.1000] range 0 relative 0%
 | 100000\|ycsb-a\|native | updateThroughput | 13043479.883 [13043477.179..14285714.934] range 1242237.755 relative 9.524% |
 | 100000\|ycsb-a\|native | updateP50Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|ycsb-a\|native | updateP99Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-b\|koi | throughput | 1652892.553 [1474201.464..1744186.042] range 269984.578 relative 16.33% |
-| 100000\|ycsb-b\|koi | p50Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-b\|koi | p99Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-b\|koi | readThroughput | 1574214.868 [1404029.474..1661162.786] range 257133.312 relative 16.33% |
-| 100000\|ycsb-b\|koi | readP50Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-b\|koi | readP99Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-b\|koi | updateThroughput | 78677.686 [70171.990..83023.256] range 12851.266 relative 16.33% |
-| 100000\|ycsb-b\|koi | updateP50Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-b\|koi | updateP99Ms | 0.1000 [0.1000..0.1000] range 0 relative 0% |
+| 100000\|ycsb-b\|bananadb | throughput | 1652892.553 [1474201.464..1744186.042] range 269984.578 relative 16.33% |
+| 100000\|ycsb-b\|bananadb | p50Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-b\|bananadb | p99Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-b\|bananadb | readThroughput | 1574214.868 [1404029.474..1661162.786] range 257133.312 relative 16.33% |
+| 100000\|ycsb-b\|bananadb | readP50Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-b\|bananadb | readP99Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-b\|bananadb | updateThroughput | 78677.686 [70171.990..83023.256] range 12851.266 relative 16.33% |
+| 100000\|ycsb-b\|bananadb | updateP50Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-b\|bananadb | updateP99Ms | 0.1000 [0.1000..0.1000] range 0 relative 0% |
 | 100000\|ycsb-b\|lokijs | throughput | 336700.336 [318302.387..350058.343] range 31755.956 relative 9.432% |
 | 100000\|ycsb-b\|lokijs | p50Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|ycsb-b\|lokijs | p99Ms | 0.1000 [0.1000..0.1000] range 0 relative 0% |
@@ -355,15 +355,15 @@ clock resolution ms: 0.1000 [0.1000..0.1000] range 0 relative 0%
 | 100000\|ycsb-b\|native | updateThroughput | 2196922.755 [1904000.000..2380000.378] range 476000.378 relative 21.67% |
 | 100000\|ycsb-b\|native | updateP50Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|ycsb-b\|native | updateP99Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-c\|koi | throughput | 1769911.524 [1376146.792..1807228.900] range 431082.108 relative 24.36% |
-| 100000\|ycsb-c\|koi | p50Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-c\|koi | p99Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-c\|koi | readThroughput | 1769911.524 [1376146.792..1807228.900] range 431082.108 relative 24.36% |
-| 100000\|ycsb-c\|koi | readP50Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-c\|koi | readP99Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-c\|koi | updateThroughput | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-c\|koi | updateP50Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|ycsb-c\|koi | updateP99Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-c\|bananadb | throughput | 1769911.524 [1376146.792..1807228.900] range 431082.108 relative 24.36% |
+| 100000\|ycsb-c\|bananadb | p50Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-c\|bananadb | p99Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-c\|bananadb | readThroughput | 1769911.524 [1376146.792..1807228.900] range 431082.108 relative 24.36% |
+| 100000\|ycsb-c\|bananadb | readP50Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-c\|bananadb | readP99Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-c\|bananadb | updateThroughput | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-c\|bananadb | updateP50Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|ycsb-c\|bananadb | updateP99Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|ycsb-c\|lokijs | throughput | 1639344.245 [1518987.342..1801801.817] range 282814.476 relative 17.25% |
 | 100000\|ycsb-c\|lokijs | p50Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|ycsb-c\|lokijs | p99Ms | 0 [0..0] range 0 relative 0% |
@@ -382,15 +382,15 @@ clock resolution ms: 0.1000 [0.1000..0.1000] range 0 relative 0%
 | 100000\|ycsb-c\|native | updateThroughput | 0 [0..0] range 0 relative 0% |
 | 100000\|ycsb-c\|native | updateP50Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|ycsb-c\|native | updateP99Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-a\|koi | throughput | 1895734.606 [1815431.168..1941747.567] range 126316.399 relative 6.663% |
-| 10000\|ycsb-a\|koi | p50Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-a\|koi | p99Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-a\|koi | readThroughput | 947867.303 [907715.584..970873.783] range 63158.200 relative 6.663% |
-| 10000\|ycsb-a\|koi | readP50Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-a\|koi | readP99Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-a\|koi | updateThroughput | 947867.303 [907715.584..970873.783] range 63158.200 relative 6.663% |
-| 10000\|ycsb-a\|koi | updateP50Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-a\|koi | updateP99Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-a\|bananadb | throughput | 1895734.606 [1815431.168..1941747.567] range 126316.399 relative 6.663% |
+| 10000\|ycsb-a\|bananadb | p50Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-a\|bananadb | p99Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-a\|bananadb | readThroughput | 947867.303 [907715.584..970873.783] range 63158.200 relative 6.663% |
+| 10000\|ycsb-a\|bananadb | readP50Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-a\|bananadb | readP99Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-a\|bananadb | updateThroughput | 947867.303 [907715.584..970873.783] range 63158.200 relative 6.663% |
+| 10000\|ycsb-a\|bananadb | updateP50Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-a\|bananadb | updateP99Ms | 0 [0..0] range 0 relative 0% |
 | 10000\|ycsb-a\|lokijs | throughput | 303030.303 [293111.871..330396.476] range 37284.605 relative 12.30% |
 | 10000\|ycsb-a\|lokijs | p50Ms | 0 [0..0] range 0 relative 0% |
 | 10000\|ycsb-a\|lokijs | p99Ms | 0.1000 [0.1000..0.1000] range 0 relative 0% |
@@ -409,15 +409,15 @@ clock resolution ms: 0.1000 [0.1000..0.1000] range 0 relative 0%
 | 10000\|ycsb-a\|native | updateThroughput | 23076923.923 [23076919.691..24000000.000] range 923080.309 relative 4.000% |
 | 10000\|ycsb-a\|native | updateP50Ms | 0 [0..0] range 0 relative 0% |
 | 10000\|ycsb-a\|native | updateP99Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-b\|koi | throughput | 2547770.706 [2453987.725..2575107.301] range 121119.576 relative 4.754% |
-| 10000\|ycsb-b\|koi | p50Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-b\|koi | p99Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-b\|koi | readThroughput | 2420127.393 [2331042.940..2446094.426] range 115051.485 relative 4.754% |
-| 10000\|ycsb-b\|koi | readP50Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-b\|koi | readP99Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-b\|koi | updateThroughput | 127643.312 [122944.785..129012.876] range 6068.091 relative 4.754% |
-| 10000\|ycsb-b\|koi | updateP50Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-b\|koi | updateP99Ms | 0.1000 [0..0.1000] range 0.1000 relative 100.0% |
+| 10000\|ycsb-b\|bananadb | throughput | 2547770.706 [2453987.725..2575107.301] range 121119.576 relative 4.754% |
+| 10000\|ycsb-b\|bananadb | p50Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-b\|bananadb | p99Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-b\|bananadb | readThroughput | 2420127.393 [2331042.940..2446094.426] range 115051.485 relative 4.754% |
+| 10000\|ycsb-b\|bananadb | readP50Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-b\|bananadb | readP99Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-b\|bananadb | updateThroughput | 127643.312 [122944.785..129012.876] range 6068.091 relative 4.754% |
+| 10000\|ycsb-b\|bananadb | updateP50Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-b\|bananadb | updateP99Ms | 0.1000 [0..0.1000] range 0.1000 relative 100.0% |
 | 10000\|ycsb-b\|lokijs | throughput | 1617250.678 [1589403.974..1655172.414] range 65768.440 relative 4.067% |
 | 10000\|ycsb-b\|lokijs | p50Ms | 0 [0..0] range 0 relative 0% |
 | 10000\|ycsb-b\|lokijs | p99Ms | 0 [0..0] range 0 relative 0% |
@@ -436,15 +436,15 @@ clock resolution ms: 0.1000 [0.1000..0.1000] range 0 relative 0%
 | 10000\|ycsb-b\|native | updateThroughput | 3164210.367 [3006000.000..3164211.162] range 158211.162 relative 5.000% |
 | 10000\|ycsb-b\|native | updateP50Ms | 0 [0..0] range 0 relative 0% |
 | 10000\|ycsb-b\|native | updateP99Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-c\|koi | throughput | 2404809.615 [2177858.443..2414486.908] range 236628.465 relative 9.840% |
-| 10000\|ycsb-c\|koi | p50Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-c\|koi | p99Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-c\|koi | readThroughput | 2404809.615 [2177858.443..2414486.908] range 236628.465 relative 9.840% |
-| 10000\|ycsb-c\|koi | readP50Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-c\|koi | readP99Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-c\|koi | updateThroughput | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-c\|koi | updateP50Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|ycsb-c\|koi | updateP99Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-c\|bananadb | throughput | 2404809.615 [2177858.443..2414486.908] range 236628.465 relative 9.840% |
+| 10000\|ycsb-c\|bananadb | p50Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-c\|bananadb | p99Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-c\|bananadb | readThroughput | 2404809.615 [2177858.443..2414486.908] range 236628.465 relative 9.840% |
+| 10000\|ycsb-c\|bananadb | readP50Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-c\|bananadb | readP99Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-c\|bananadb | updateThroughput | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-c\|bananadb | updateP50Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|ycsb-c\|bananadb | updateP99Ms | 0 [0..0] range 0 relative 0% |
 | 10000\|ycsb-c\|lokijs | throughput | 2933985.323 [2919708.036..3022670.040] range 102962.004 relative 3.509% |
 | 10000\|ycsb-c\|lokijs | p50Ms | 0 [0..0] range 0 relative 0% |
 | 10000\|ycsb-c\|lokijs | p99Ms | 0 [0..0] range 0 relative 0% |
@@ -468,11 +468,11 @@ clock resolution ms: 0.1000 [0.1000..0.1000] range 0 relative 0%
 
 | case | metric | median [min..max] range relative |
 | --- | --- | --- |
-| 100000\|koi | meanMs | 0 [0..0.005000] range 0.005000 relative n/a |
-| 100000\|koi | p50Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|koi | p99Ms | 0 [0..0.1000] range 0.1000 relative n/a |
-| 100000\|koi | minMs | 0 [0..0] range 0 relative 0% |
-| 100000\|koi | maxMs | 0 [0..0.1000] range 0.1000 relative n/a |
+| 100000\|bananadb | meanMs | 0 [0..0.005000] range 0.005000 relative n/a |
+| 100000\|bananadb | p50Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|bananadb | p99Ms | 0 [0..0.1000] range 0.1000 relative n/a |
+| 100000\|bananadb | minMs | 0 [0..0] range 0 relative 0% |
+| 100000\|bananadb | maxMs | 0 [0..0.1000] range 0.1000 relative n/a |
 | 100000\|lokijs | meanMs | 0.005000 [0..0.005000] range 0.005000 relative 100.0% |
 | 100000\|lokijs | p50Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|lokijs | p99Ms | 0.1000 [0..0.1000] range 0.1000 relative 100.0% |
@@ -483,11 +483,11 @@ clock resolution ms: 0.1000 [0.1000..0.1000] range 0 relative 0%
 | 100000\|native | p99Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|native | minMs | 0 [0..0] range 0 relative 0% |
 | 100000\|native | maxMs | 0 [0..0] range 0 relative 0% |
-| 10000\|koi | meanMs | 0 [0..0.005000] range 0.005000 relative n/a |
-| 10000\|koi | p50Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|koi | p99Ms | 0 [0..0.1000] range 0.1000 relative n/a |
-| 10000\|koi | minMs | 0 [0..0] range 0 relative 0% |
-| 10000\|koi | maxMs | 0 [0..0.1000] range 0.1000 relative n/a |
+| 10000\|bananadb | meanMs | 0 [0..0.005000] range 0.005000 relative n/a |
+| 10000\|bananadb | p50Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|bananadb | p99Ms | 0 [0..0.1000] range 0.1000 relative n/a |
+| 10000\|bananadb | minMs | 0 [0..0] range 0 relative 0% |
+| 10000\|bananadb | maxMs | 0 [0..0.1000] range 0.1000 relative n/a |
 | 10000\|lokijs | meanMs | 0.005000 [0..0.005000] range 0.005000 relative 100.0% |
 | 10000\|lokijs | p50Ms | 0 [0..0] range 0 relative 0% |
 | 10000\|lokijs | p99Ms | 0.1000 [0..0.1000] range 0.1000 relative 100.0% |
@@ -503,18 +503,18 @@ clock resolution ms: 0.1000 [0.1000..0.1000] range 0 relative 0%
 
 | case | metric | median [min..max] range relative |
 | --- | --- | --- |
-| 100000\|koi | throughput | 2544529.250 [2450980.409..2597402.597] range 146422.188 relative 5.754% |
-| 100000\|koi | p50Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|koi | p99Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|bananadb | throughput | 2544529.250 [2450980.409..2597402.597] range 146422.188 relative 5.754% |
+| 100000\|bananadb | p50Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|bananadb | p99Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|lokijs | throughput | 609756.098 [580046.405..613873.542] range 33827.137 relative 5.548% |
 | 100000\|lokijs | p50Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|lokijs | p99Ms | 0.1000 [0.1000..0.1000] range 0 relative 0% |
 | 100000\|native | throughput | 32258065.509 [31250001.863..38461539.872] range 7211538.010 relative 22.36% |
 | 100000\|native | p50Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|native | p99Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|koi | throughput | 3448275.749 [3448275.749..3571428.328] range 123152.579 relative 3.571% |
-| 10000\|koi | p50Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|koi | p99Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|bananadb | throughput | 3448275.749 [3448275.749..3571428.328] range 123152.579 relative 3.571% |
+| 10000\|bananadb | p50Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|bananadb | p99Ms | 0 [0..0] range 0 relative 0% |
 | 10000\|lokijs | throughput | 684931.511 [666666.667..694444.440] range 27777.773 relative 4.056% |
 | 10000\|lokijs | p50Ms | 0 [0..0] range 0 relative 0% |
 | 10000\|lokijs | p99Ms | 0.1000 [0.1000..0.1000] range 0 relative 0% |
@@ -526,18 +526,18 @@ clock resolution ms: 0.1000 [0.1000..0.1000] range 0 relative 0%
 
 | case | metric | median [min..max] range relative |
 | --- | --- | --- |
-| 100000\|koi | throughput | 2222222.222 [2127659.661..2298850.625] range 171190.964 relative 7.704% |
-| 100000\|koi | p50Ms | 0 [0..0] range 0 relative 0% |
-| 100000\|koi | p99Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|bananadb | throughput | 2222222.222 [2127659.661..2298850.625] range 171190.964 relative 7.704% |
+| 100000\|bananadb | p50Ms | 0 [0..0] range 0 relative 0% |
+| 100000\|bananadb | p99Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|lokijs | throughput | 557103.063 [555555.556..566572.235] range 11016.679 relative 1.977% |
 | 100000\|lokijs | p50Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|lokijs | p99Ms | 0.1000 [0.1000..0.1000] range 0 relative 0% |
 | 100000\|native | throughput | 20000000.000 [11764707.202..24999994.040] range 13235286.837 relative 66.18% |
 | 100000\|native | p50Ms | 0 [0..0] range 0 relative 0% |
 | 100000\|native | p99Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|koi | throughput | 2898550.685 [2777777.851..2985074.499] range 207296.648 relative 7.152% |
-| 10000\|koi | p50Ms | 0 [0..0] range 0 relative 0% |
-| 10000\|koi | p99Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|bananadb | throughput | 2898550.685 [2777777.851..2985074.499] range 207296.648 relative 7.152% |
+| 10000\|bananadb | p50Ms | 0 [0..0] range 0 relative 0% |
+| 10000\|bananadb | p99Ms | 0 [0..0] range 0 relative 0% |
 | 10000\|lokijs | throughput | 657894.735 [638977.642..660066.013] range 21088.371 relative 3.205% |
 | 10000\|lokijs | p50Ms | 0 [0..0] range 0 relative 0% |
 | 10000\|lokijs | p99Ms | 0.1000 [0.1000..0.1000] range 0 relative 0% |
@@ -549,18 +549,18 @@ clock resolution ms: 0.1000 [0.1000..0.1000] range 0 relative 0%
 
 | case | metric | median [min..max] range relative |
 | --- | --- | --- |
-| 100000\|koi | elapsedMs | 150.900 [147.200..156.500] range 9.300 relative 6.163% |
-| 100000\|koi | p50RoundMs | 30.200 [29.300..31.300] range 2.000 relative 6.623% |
-| 100000\|koi | p99RoundMs | 31.600 [30.500..33.500] range 3.000 relative 9.494% |
+| 100000\|bananadb | elapsedMs | 150.900 [147.200..156.500] range 9.300 relative 6.163% |
+| 100000\|bananadb | p50RoundMs | 30.200 [29.300..31.300] range 2.000 relative 6.623% |
+| 100000\|bananadb | p99RoundMs | 31.600 [30.500..33.500] range 3.000 relative 9.494% |
 | 100000\|lokijs | elapsedMs | 224.500 [214.600..226.300] range 11.700 relative 5.212% |
 | 100000\|lokijs | p50RoundMs | 42.400 [40.800..43.500] range 2.700 relative 6.368% |
 | 100000\|lokijs | p99RoundMs | 53.200 [51.800..53.800] range 2.000 relative 3.759% |
 | 100000\|native | elapsedMs | 60.000 [59.200..60.900] range 1.700 relative 2.833% |
 | 100000\|native | p50RoundMs | 11.900 [11.800..12.200] range 0.4000 relative 3.361% |
 | 100000\|native | p99RoundMs | 12.300 [12.000..12.600] range 0.6000 relative 4.878% |
-| 10000\|koi | elapsedMs | 11.100 [10.900..12.400] range 1.500 relative 13.51% |
-| 10000\|koi | p50RoundMs | 2.200 [2.100..2.500] range 0.4000 relative 18.18% |
-| 10000\|koi | p99RoundMs | 2.300 [2.200..2.700] range 0.5000 relative 21.74% |
+| 10000\|bananadb | elapsedMs | 11.100 [10.900..12.400] range 1.500 relative 13.51% |
+| 10000\|bananadb | p50RoundMs | 2.200 [2.100..2.500] range 0.4000 relative 18.18% |
+| 10000\|bananadb | p99RoundMs | 2.300 [2.200..2.700] range 0.5000 relative 21.74% |
 | 10000\|lokijs | elapsedMs | 19.100 [18.700..20.000] range 1.300 relative 6.806% |
 | 10000\|lokijs | p50RoundMs | 3.700 [3.600..4.000] range 0.4000 relative 10.81% |
 | 10000\|lokijs | p99RoundMs | 4.400 [4.300..4.700] range 0.4000 relative 9.091% |
@@ -568,7 +568,7 @@ clock resolution ms: 0.1000 [0.1000..0.1000] range 0 relative 0%
 | 10000\|native | p50RoundMs | 0.9000 [0.9000..1.000] range 0.1000 relative 11.11% |
 | 10000\|native | p99RoundMs | 1.000 [1.000..1.000] range 0 relative 0% |
 
-### Retained memory (Koi, bytes)
+### Retained memory (bananaDB, bytes)
 
 | case | metric | median [min..max] range relative |
 | --- | --- | --- |

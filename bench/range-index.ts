@@ -364,7 +364,7 @@ const writes = (["updateIndexed", "updateOther", "insertIndexed", "deleteIndexed
 
 const memory = measureMemory(makeMemoryRows(MEMORY_ROWS));
 const sizes = await measureSizes();
-const core = sizes.find((entry) => entry.implementation === "koi");
+const core = sizes.find((entry) => entry.implementation === "bananadb");
 if (core === undefined) throw new Error("core size missing");
 const coreBudgetBytes = 10_240;
 

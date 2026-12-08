@@ -44,7 +44,7 @@ class NativeStore implements BenchStore {
   }
 }
 
-export class KoiStore implements BenchStore {
+export class BananaStore implements BenchStore {
   readonly #collection: Collection<BenchRecord>;
 
   constructor() {
@@ -122,6 +122,6 @@ class LokiStore implements BenchStore {
 
 export const IMPLEMENTATIONS: readonly BenchImplementation[] = [
   { name: "native", create: () => new NativeStore() },
-  { name: "koi", create: () => new KoiStore() },
+  { name: "bananadb", create: () => new BananaStore() },
   { name: "lokijs", create: () => new LokiStore() },
 ];

@@ -45,7 +45,7 @@ if (webkit !== undefined && JSON.stringify(webkit.meta.scales) !== scaleConfig) 
   throw new Error("Node and WebKit scale configurations differ");
 }
 
-const implementations = ["native", "koi", "lokijs"];
+const implementations = ["native", "bananadb", "lokijs"];
 const targetReadsPerSecond = 2_000_000;
 const targetMixedWritesPerSecond = 200_000;
 const targetGzipBytes = 10 * 1024;
@@ -143,11 +143,11 @@ function pointTables(result: StoredResult): string[] {
 
 function mixDisclosure(result: StoredResult): string {
   const firstScale = result.meta.scales[0]!;
-  const a = point(result, firstScale.rows, "ycsb-a", "koi").aggregate;
+  const a = point(result, firstScale.rows, "ycsb-a", "bananadb").aggregate;
   const aTotal = a.reads.count + a.updates.count;
   const aReadPct = (100 * a.reads.count) / aTotal;
   const shares = result.meta.scales.map((scale) => {
-    const b = point(result, scale.rows, "ycsb-b", "koi").aggregate;
+    const b = point(result, scale.rows, "ycsb-b", "bananadb").aggregate;
     const total = b.reads.count + b.updates.count;
     return `${decimal((100 * b.updates.count) / total, 2)}% updates at ${int(scale.rows)} rows`;
   });
@@ -183,11 +183,11 @@ function gapRows(result: StoredResult): string[] {
   const lines: string[] = [];
   for (const scale of result.meta.scales) {
     const nativeRead = point(result, scale.rows, "ycsb-c", "native");
-    const koiRead = point(result, scale.rows, "ycsb-c", "koi");
-    const koiUpdate = point(result, scale.rows, "ycsb-a", "koi").aggregate.updates;
-    const readGap = `${gapText(targetReadsPerSecond, koiRead.aggregate.medianThroughput)}${scale.rows >= 100_000 ? "†" : ""}`;
+    const bananaRead = point(result, scale.rows, "ycsb-c", "bananadb");
+    const bananaUpdate = point(result, scale.rows, "ycsb-a", "bananadb").aggregate.updates;
+    const readGap = `${gapText(targetReadsPerSecond, bananaRead.aggregate.medianThroughput)}${scale.rows >= 100_000 ? "†" : ""}`;
     lines.push(
-      `| ${result.meta.runtime} | ${int(scale.rows)} | ${int(koiRead.aggregate.medianThroughput)} | ${readGap} | ${int(koiUpdate.medianThroughput)} | ${gapText(targetMixedWritesPerSecond, koiUpdate.medianThroughput)} | ${int(nativeRead.aggregate.medianThroughput)} |`,
+      `| ${result.meta.runtime} | ${int(scale.rows)} | ${int(bananaRead.aggregate.medianThroughput)} | ${readGap} | ${int(bananaUpdate.medianThroughput)} | ${gapText(targetMixedWritesPerSecond, bananaUpdate.medianThroughput)} | ${int(nativeRead.aggregate.medianThroughput)} |`,
     );
   }
   return lines;
@@ -196,18 +196,18 @@ function gapRows(result: StoredResult): string[] {
 function optimizationCandidate(): string {
   // Node's high-resolution clock avoids Chromium tick-multiple ratios.
   let best:
-    | { scale: number; native: number; koi: number; ratio: number }
+    | { scale: number; native: number; banana: number; ratio: number }
     | undefined;
   for (const scale of node.meta.scales) {
     const native = point(node, scale.rows, "ycsb-c", "native").aggregate.medianThroughput;
-    const koi = point(node, scale.rows, "ycsb-c", "koi").aggregate.medianThroughput;
-    const ratio = native / koi;
+    const banana = point(node, scale.rows, "ycsb-c", "bananadb").aggregate.medianThroughput;
+    const ratio = native / banana;
     if (best === undefined || ratio > best.ratio) {
-      best = { scale: scale.rows, native, koi, ratio };
+      best = { scale: scale.rows, native, banana, ratio };
     }
   }
   if (best === undefined) return "No point-read comparison was available in the committed JSON.";
-  return `The largest measured point-read gap between bananaDB and the raw Map baseline in the Node benchmark is at ${int(best.scale)} rows: ${int(best.koi)} vs ${int(best.native)} ops/s (${factor(best.ratio)} slower). YCSB C is read-only, so the next optimization to validate is reducing read-path allocation and boundary copying before changing storage structure.`;
+  return `The largest measured point-read gap between bananaDB and the raw Map baseline in the Node benchmark is at ${int(best.scale)} rows: ${int(best.banana)} vs ${int(best.native)} ops/s (${factor(best.ratio)} slower). YCSB C is read-only, so the next optimization to validate is reducing read-path allocation and boundary copying before changing storage structure.`;
 }
 
 const lines: string[] = [];
@@ -313,11 +313,11 @@ for (const size of node.size ?? []) {
     `| ${size.implementation} | ${int(size.minifiedBytes)} | ${int(size.gzipBytes)} | ${sizeGapText(size.gzipBytes)} |`,
   );
 }
-const koiSize = (node.size ?? []).find((entry) => entry.implementation === "koi");
+const bananaSize = (node.size ?? []).find((entry) => entry.implementation === "bananadb");
 const lokiSize = (node.size ?? []).find((entry) => entry.implementation === "lokijs");
-if (koiSize !== undefined) {
+if (bananaSize !== undefined) {
   lines.push("");
-  lines.push(`bananaDB is ${sizeGapText(koiSize.gzipBytes)} the 10,240-byte gzip budget.`);
+  lines.push(`bananaDB is ${sizeGapText(bananaSize.gzipBytes)} the 10,240-byte gzip budget.`);
 }
 if (lokiSize !== undefined) {
   lines.push(`LokiJS is ${sizeGapText(lokiSize.gzipBytes)} the same 10,240-byte budget.`);
@@ -338,7 +338,7 @@ const mixedRatios: number[] = [];
 for (const result of [node, chrome, ...(webkit === undefined ? [] : [webkit])]) {
   for (const scale of result.meta.scales) {
     mixedRatios.push(
-      point(result, scale.rows, "ycsb-a", "koi").aggregate.updates.medianThroughput /
+      point(result, scale.rows, "ycsb-a", "bananadb").aggregate.updates.medianThroughput /
         targetMixedWritesPerSecond,
     );
   }

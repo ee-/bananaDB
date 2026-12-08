@@ -1,13 +1,13 @@
 # Incremental ordered top-K report (ticket #15)
 
-Generated 2026-12-04T16:05:24.129Z by `npm run bench:top50`.
+Generated 2026-12-08T15:29:23.319Z by `npm run bench:top50`.
 
 ## Environment
 
 | Field | Value |
 | --- | --- |
-| Node | v26.13.1 |
-| V8 | 14.6.202.34-node.40 |
+| Node | v22.23.2 |
+| V8 | 12.4.254.21-node.56 |
 | OS / arch | darwin 25.5.0 / arm64 |
 | CPU | Apple M5 Max |
 | Rows | 100000 |
@@ -18,23 +18,23 @@ Generated 2026-12-04T16:05:24.129Z by `npm run bench:top50`.
 
 ## Quiet-machine evidence
 
-Preflight load: 8.22 / 6.61 / 5.38; postflight load: 4.97 / 5.75 / 5.25.
+Preflight load: 2.61 / 2.89 / 3.15; postflight load: 2.80 / 2.94 / 3.13.
 
 | Round | Load start | Load end | Node/Chrome/Playwright start | Node/Chrome/Playwright end | Other active start→end | Heavy start→end |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 8.22 / 6.61 / 5.38 | 6.27 / 6.29 / 5.31 | 46/4/0 | 46/4/0 | 0→0 | 0→0 |
-| 2 | 6.27 / 6.29 / 5.31 | 6.12 / 6.26 / 5.34 | 45/4/0 | 45/4/0 | 0→0 | 0→0 |
-| 3 | 6.12 / 6.26 / 5.34 | 5.03 / 5.98 / 5.28 | 45/4/0 | 45/5/0 | 0→0 | 0→0 |
-| 4 | 5.03 / 5.98 / 5.28 | 5.04 / 5.87 / 5.27 | 45/5/0 | 45/4/0 | 0→0 | 0→0 |
-| 5 | 5.04 / 5.87 / 5.27 | 4.97 / 5.75 / 5.25 | 45/4/0 | 45/4/0 | 0→0 | 0→0 |
+| 1 | 2.61 / 2.89 / 3.15 | 2.75 / 2.88 / 3.14 | 10/0/0 | 10/0/0 | 0→0 | 0→0 |
+| 2 | 2.75 / 2.88 / 3.14 | 3.78 / 3.13 / 3.22 | 9/0/0 | 9/0/0 | 0→0 | 0→0 |
+| 3 | 3.78 / 3.13 / 3.22 | 3.07 / 3.02 / 3.17 | 9/0/0 | 9/0/0 | 0→0 | 0→0 |
+| 4 | 3.07 / 3.02 / 3.17 | 3.07 / 3.01 / 3.16 | 9/0/0 | 9/0/0 | 0→0 | 0→0 |
+| 5 | 3.07 / 3.01 / 3.16 | 2.80 / 2.94 / 3.13 | 9/0/0 | 9/0/0 | 0→0 | 0→0 |
 
-Quiet monitor: 98 samples at 2000 ms; other node/chrome/playwright heavy: 0. Preflight/postflight heavy outside the benchmark tree: 0/0.
+Quiet monitor: 95 samples at 2000 ms; other node/chrome/playwright heavy: 0. Preflight/postflight heavy outside the benchmark tree: 0/0.
 
 Process counts include idle development helpers; `active` and `heavy` exclude the benchmark process tree. The gate aborts if another node/chrome/playwright process reaches the heavy threshold.
 
 ## Method
 
-- Packed public ESM entry. Tarball SHA-256: `ddc118eef2a9764f36aa0e0e1462d79b694e6466fa3e373310c6e232e2a2720d`.
+- Packed public ESM entry. Tarball SHA-256: `274d6ca64c7797f951317876ca321590c712e624e3776a061d3260d981117888`.
 
 - Gate dataset: 100,000 rows, 50% `status: pending`, 1,000 duplicated amount values, string ids with key-ascending tie order.
 - Each round starts a fresh OS process, captures load/process/runtime evidence at start and end, fills the dataset, builds the subscription and shared amount index, then runs 100 warmup updates followed by 1,000 timed updates.
@@ -49,15 +49,15 @@ Process counts include idle development helpers; `active` and `heavy` exclude th
 
 | Round | p50 ms | p99 ms | updates/s |
 | ---: | ---: | ---: | ---: |
-| 1 | 0.0720 | 0.1192 | 13627 |
-| 2 | 0.0691 | 0.1074 | 14057 |
-| 3 | 0.0726 | 0.1062 | 13592 |
-| 4 | 0.0735 | 0.1149 | 13533 |
-| 5 | 0.0745 | 0.1376 | 13197 |
+| 1 | 0.0666 | 0.1067 | 14808 |
+| 2 | 0.0713 | 0.1059 | 13866 |
+| 3 | 0.0614 | 0.0918 | 16110 |
+| 4 | 0.0606 | 0.1129 | 15444 |
+| 5 | 0.0631 | 0.1007 | 15592 |
 
-- Pooled p50: **0.0723 ms**; pooled p99: **0.1178 ms**
-- Per-round p99 median: 0.1149 ms (min 0.1062, max 0.1376)
-- Median throughput: 13592 updates/s
+- Pooled p50: **0.0650 ms**; pooled p99: **0.1052 ms**
+- Per-round p99 median: 0.1059 ms (min 0.0918, max 0.1129)
+- Median throughput: 15444 updates/s
 - Target p99 < 16 ms every round and pooled: **PASS**
 - 1 ms stretch every round and pooled: **PASS**
 
@@ -65,42 +65,42 @@ Process counts include idle development helpers; `active` and `heavy` exclude th
 
 | Mode | p50 median of round medians | p99 median of round p99s | aggregate p99 | median updates/s |
 | --- | ---: | ---: | ---: | ---: |
-| Incremental ordered top-K | 0.0726 ms | 0.1149 ms | 0.1178 ms | 13592 |
-| Full re-execution | 18.7721 ms | 27.8660 ms | 28.2883 ms | 51 |
-| Five subscribers | 0.0608 ms | 0.1333 ms | 0.2998 ms | 12652 |
-| Incremental, 25% match | 0.0166 ms | 0.1004 ms | 0.1004 ms | 41081 |
-| Incremental, 50% match | 0.0140 ms | 0.0673 ms | 0.0692 ms | 52334 |
-| Incremental, 75% match | 0.0140 ms | 0.0665 ms | 0.0680 ms | 54967 |
+| Incremental ordered top-K | 0.0631 ms | 0.1059 ms | 0.1052 ms | 15444 |
+| Full re-execution | 17.0920 ms | 23.2984 ms | 24.1264 ms | 58 |
+| Five subscribers | 0.0239 ms | 0.0977 ms | 0.1049 ms | 30409 |
+| Incremental, 25% match | 0.0096 ms | 0.0591 ms | 0.0673 ms | 72897 |
+| Incremental, 50% match | 0.0062 ms | 0.0572 ms | 0.0583 ms | 100364 |
+| Incremental, 75% match | 0.0062 ms | 0.0461 ms | 0.0563 ms | 104926 |
 
-Unordered limit early-stop cost reference: p50 0.0005 ms, p99 0.0016 ms over 1000 scans. Hand-rolled model scan, not a shipped library path; not order-preserving and not used for delivery.
+Unordered limit early-stop cost reference: p50 0.0012 ms, p99 0.0018 ms over 1000 scans. Hand-rolled model scan, not a shipped library path; not order-preserving and not used for delivery.
 
 ## Random-target write trace (middle/head splices)
 
-| Round | p50 ms | p99 ms | writes/s | deliveries |
-| ---: | ---: | ---: | ---: | ---: |
-| 1 | 0.0970 | 1.7209 | 7465 | 0 |
-| 2 | 0.0850 | 0.1450 | 11699 | 0 |
-| 3 | 0.0937 | 0.2780 | 10314 | 0 |
-| 4 | 0.0839 | 0.1537 | 11584 | 0 |
-| 5 | 0.0875 | 0.1542 | 11529 | 0 |
+| Round | p50 ms | p99 ms | writes/s | deliveries | rebuilds |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.1190 | 0.2174 | 8586 | 0 | 0 |
+| 2 | 0.1144 | 0.2017 | 8839 | 0 | 0 |
+| 3 | 0.1176 | 0.2195 | 8503 | 0 | 0 |
+| 4 | 0.1161 | 0.2133 | 8676 | 0 | 0 |
+| 5 | 0.1185 | 0.2259 | 8292 | 0 | 0 |
 
-- Pooled p50: **0.0891 ms**; pooled p99: **0.3052 ms**
-- Per-round p99 median: 0.1542 ms (min 0.1450, max 1.7209)
-- Median throughput: 11529 writes/s; median timed deliveries: 0
+- Pooled p50: **0.1168 ms**; pooled p99: **0.2195 ms**
+- Per-round p99 median: 0.2174 ms (min 0.2017, max 0.2259)
+- Median throughput: 8586 writes/s; median timed deliveries: 0; median cache rebuilds: 0
 - This trace updates a random row to an arbitrary 0–999 amount, so the shared sorted array splices at arbitrary middle/head positions. The spec gate above instead updates current top rows near the index tail and is kept unchanged.
 
 ## Memory, cold start, size
 
 | Measurement | Median |
 | --- | ---: |
-| Dataset fill | 86.8937 ms |
-| Cold start (create + fill + subscribe/index build) | 151.6315 ms |
-| Heap after fill + model | 33.6 MiB |
-| Heap after subscription | 39.9 MiB |
-| Subscription/index delta | 6.3 MiB |
-| Core gzip | 5531 B of 10240 B (within budget) |
-| Optional koi-offline gzip | 12841 B |
-| Optional lokijs gzip | 20806 B |
+| Dataset fill | 74.0755 ms |
+| Cold start (create + fill + subscribe/index build) | 104.7639 ms |
+| Heap after fill + model | 33.3 MiB |
+| Heap after subscription | 34.9 MiB |
+| Subscription/index delta | 1.6 MiB |
+| Core gzip | 8775 B of 10240 B (within budget) |
+| Optional bananadb-offline gzip | 13652 B |
+| Optional lokijs gzip | 20837 B |
 
 Heap figures include the independent array model used for validation, so they are not a pure production-memory measurement. Core includes the top-K path; the offline entry is reported separately.
 

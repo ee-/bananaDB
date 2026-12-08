@@ -12,7 +12,7 @@ const scratchDir = join(root, "bench/.tmp-compare");
 const resultsDir = join(root, "bench/results");
 const roundsRequested = Number(process.env.BANANADB_COMPARE_ROUNDS ?? "5");
 
-const ADAPTERS = ["bananadb", "native-map", "tinybase", "lokijs", "rxdb"] as const;
+const ADAPTERS = ["bananadb", "native-map", "native-map-sorted", "tinybase", "lokijs", "rxdb"] as const;
 
 interface RoundReport {
   readonly adapter: string;
@@ -212,7 +212,8 @@ ${rowsMd}
 ## Adapter notes
 
 - **bananaDB**: built ESM entry (\`dist/index.js\`), bulk loaded in \`db.batch\`, subscribed via \`where({ status: "pending" }).orderBy("amount", "desc").limit(50).subscribe()\`.
-- **Plain \`Map\` + sort**: zero-dependency baseline storing rows in a \`Map\` and running \`filter + sort + slice(0, 50)\` on each update.
+- **Plain \`Map\` + full sort**: zero-dependency baseline storing rows in a \`Map\` and running \`filter + sort + slice(0, 50)\` on each update.
+- **Plain \`Map\` + sorted array**: the same \`Map\` store with pending rows kept in an \`amount desc, id asc\` array, so each update removes and re-inserts one entry with binary search and a splice instead of re-sorting.
 - **TinyBase**: \`createStore()\` loaded in \`store.transaction()\`, \`createQueries(store)\` with \`where("status", "pending")\`, subscribed via \`addResultTableListener\` reading \`getResultSortedRowIds("top50", "amount", true, 0, 50)\`.
 - **LokiJS**: \`addCollection\` with \`indices: ["id", "amount"]\`, \`clone: false\`, \`disableMeta: true\`, plus persistent \`DynamicView\` (\`applyFind\` + \`applySortCriteria([["amount", true], ["id", false]])\`).
 - **RxDB**: \`getRxStorageMemory()\` with compound index \`["status", "amount", "id"]\`, \`bulkInsert\` in 5,000-row chunks, subscribed via \`collection.find(...).$\` Observable. RxDB is asynchronous and includes JSON schema validation and replication primitives that bananaDB does not offer.

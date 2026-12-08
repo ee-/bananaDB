@@ -23,7 +23,7 @@
     "browserVersions": [],
     "sizes": {
       "core": {
-        "implementation": "koi",
+        "implementation": "bananadb",
         "minifiedBytes": 9207,
         "gzipBytes": 2939
       },
@@ -54,7 +54,7 @@
     "aggregate": {
       "point": [
         {
-          "key": "100000|ycsb-a|koi",
+          "key": "100000|ycsb-a|bananadb",
           "metrics": {
             "throughput": {
               "median": 842534.4176713923,
@@ -258,7 +258,7 @@
           }
         },
         {
-          "key": "100000|ycsb-b|koi",
+          "key": "100000|ycsb-b|bananadb",
           "metrics": {
             "throughput": {
               "median": 1183587.5932639225,
@@ -462,7 +462,7 @@
           }
         },
         {
-          "key": "100000|ycsb-c|koi",
+          "key": "100000|ycsb-c|bananadb",
           "metrics": {
             "throughput": {
               "median": 1084874.0745074716,
@@ -666,7 +666,7 @@
           }
         },
         {
-          "key": "10000|ycsb-a|koi",
+          "key": "10000|ycsb-a|bananadb",
           "metrics": {
             "throughput": {
               "median": 1446914.078926149,
@@ -870,7 +870,7 @@
           }
         },
         {
-          "key": "10000|ycsb-b|koi",
+          "key": "10000|ycsb-b|bananadb",
           "metrics": {
             "throughput": {
               "median": 1859282.0363823734,
@@ -1074,7 +1074,7 @@
           }
         },
         {
-          "key": "10000|ycsb-c|koi",
+          "key": "10000|ycsb-c|bananadb",
           "metrics": {
             "throughput": {
               "median": 1745239.811148167,
@@ -1280,7 +1280,7 @@
       ],
       "coldStart": [
         {
-          "key": "100000|koi",
+          "key": "100000|bananadb",
           "metrics": {
             "meanMs": {
               "median": 0.00213785000032658,
@@ -1400,7 +1400,7 @@
           }
         },
         {
-          "key": "10000|koi",
+          "key": "10000|bananadb",
           "metrics": {
             "meanMs": {
               "median": 0.002387499999940701,
@@ -1522,7 +1522,7 @@
       ],
       "bulkLoad": [
         {
-          "key": "100000|koi",
+          "key": "100000|bananadb",
           "metrics": {
             "throughput": {
               "median": 1998476.161926566,
@@ -1600,7 +1600,7 @@
           }
         },
         {
-          "key": "10000|koi",
+          "key": "10000|bananadb",
           "metrics": {
             "throughput": {
               "median": 2064392.1056818892,
@@ -1680,7 +1680,7 @@
       ],
       "serialInsert": [
         {
-          "key": "100000|koi",
+          "key": "100000|bananadb",
           "metrics": {
             "throughput": {
               "median": 1494084.359738061,
@@ -1758,7 +1758,7 @@
           }
         },
         {
-          "key": "10000|koi",
+          "key": "10000|bananadb",
           "metrics": {
             "throughput": {
               "median": 2080750.3851728674,
@@ -1838,7 +1838,7 @@
       ],
       "orderBackfill": [
         {
-          "key": "100000|koi",
+          "key": "100000|bananadb",
           "metrics": {
             "elapsedMs": {
               "median": 317.502333000004,
@@ -1916,7 +1916,7 @@
           }
         },
         {
-          "key": "10000|koi",
+          "key": "10000|bananadb",
           "metrics": {
             "elapsedMs": {
               "median": 22.05658299999959,
@@ -2068,7 +2068,7 @@
         "round": 1,
         "result": {
           "meta": {
-            "suite": "koidb-v0.1-bench",
+            "suite": "bananadb-v0.1-bench",
             "runtime": "node",
             "versions": {
               "node": "v26.14.0",
@@ -2114,7 +2114,7 @@
             },
             "caveats": [
               "Native baseline is a raw Map/array: no validation, reads return stored references, and updates replace records; it is not API-equivalent.",
-              "KoiDB uses the public API, including insert/update validation and boundary copies.",
+              "bananaDB uses the public API, including insert/update validation and boundary copies.",
               "LokiJS 1.5.12 uses in-memory collections with indices [\"id\"], clone:true, and disableMeta:true; reads and top-50 queries clone documents and projected fields exclude $loki.",
               "Point workloads exclude dataset construction; point, bulk-load, and serial-insert repetitions use separate fresh stores for the throughput and latency passes, both starting from the same initial dataset and replaying the same operations. Every timed repetition discards one warmup run; cold-start samples are fresh by design and have no warmup.",
               "The serial-insert workload inserts 50 records per batch and repeats that batch 50 times per timed run to exceed browser timer resolution; throughput is per insert.",
@@ -2214,7 +2214,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -2457,7 +2457,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -2700,7 +2700,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -2943,7 +2943,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -3186,7 +3186,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -3429,7 +3429,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -3602,7 +3602,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0.003052100000104474,
               "p50Ms": 0.0015830000002097222,
@@ -3632,7 +3632,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0.002327250000234926,
               "p50Ms": 0.001167000002169516,
@@ -3686,7 +3686,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 10000,
@@ -3782,7 +3782,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 100000,
@@ -3882,7 +3882,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -3984,7 +3984,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -4087,7 +4087,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -4186,7 +4186,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -4273,7 +4273,7 @@
         "round": 2,
         "result": {
           "meta": {
-            "suite": "koidb-v0.1-bench",
+            "suite": "bananadb-v0.1-bench",
             "runtime": "node",
             "versions": {
               "node": "v26.14.0",
@@ -4319,7 +4319,7 @@
             },
             "caveats": [
               "Native baseline is a raw Map/array: no validation, reads return stored references, and updates replace records; it is not API-equivalent.",
-              "KoiDB uses the public API, including insert/update validation and boundary copies.",
+              "bananaDB uses the public API, including insert/update validation and boundary copies.",
               "LokiJS 1.5.12 uses in-memory collections with indices [\"id\"], clone:true, and disableMeta:true; reads and top-50 queries clone documents and projected fields exclude $loki.",
               "Point workloads exclude dataset construction; point, bulk-load, and serial-insert repetitions use separate fresh stores for the throughput and latency passes, both starting from the same initial dataset and replaying the same operations. Every timed repetition discards one warmup run; cold-start samples are fresh by design and have no warmup.",
               "The serial-insert workload inserts 50 records per batch and repeats that batch 50 times per timed run to exceed browser timer resolution; throughput is per insert.",
@@ -4419,7 +4419,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -4662,7 +4662,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -4905,7 +4905,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -5148,7 +5148,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -5391,7 +5391,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -5634,7 +5634,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -5807,7 +5807,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0.002387499999940701,
               "p50Ms": 0.001208000000588072,
@@ -5837,7 +5837,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0.00213785000032658,
               "p50Ms": 0.0010840000031748787,
@@ -5891,7 +5891,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 10000,
@@ -5987,7 +5987,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 100000,
@@ -6087,7 +6087,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -6189,7 +6189,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -6292,7 +6292,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -6391,7 +6391,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -6478,7 +6478,7 @@
         "round": 3,
         "result": {
           "meta": {
-            "suite": "koidb-v0.1-bench",
+            "suite": "bananadb-v0.1-bench",
             "runtime": "node",
             "versions": {
               "node": "v26.14.0",
@@ -6524,7 +6524,7 @@
             },
             "caveats": [
               "Native baseline is a raw Map/array: no validation, reads return stored references, and updates replace records; it is not API-equivalent.",
-              "KoiDB uses the public API, including insert/update validation and boundary copies.",
+              "bananaDB uses the public API, including insert/update validation and boundary copies.",
               "LokiJS 1.5.12 uses in-memory collections with indices [\"id\"], clone:true, and disableMeta:true; reads and top-50 queries clone documents and projected fields exclude $loki.",
               "Point workloads exclude dataset construction; point, bulk-load, and serial-insert repetitions use separate fresh stores for the throughput and latency passes, both starting from the same initial dataset and replaying the same operations. Every timed repetition discards one warmup run; cold-start samples are fresh by design and have no warmup.",
               "The serial-insert workload inserts 50 records per batch and repeats that batch 50 times per timed run to exceed browser timer resolution; throughput is per insert.",
@@ -6624,7 +6624,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -6867,7 +6867,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -7110,7 +7110,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -7353,7 +7353,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -7596,7 +7596,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -7839,7 +7839,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -8012,7 +8012,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0.0024290499999096936,
               "p50Ms": 0.001209000000017113,
@@ -8042,7 +8042,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0.00198755000019446,
               "p50Ms": 0.0011249999988649506,
@@ -8096,7 +8096,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 10000,
@@ -8192,7 +8192,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 100000,
@@ -8292,7 +8292,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -8394,7 +8394,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -8497,7 +8497,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -8596,7 +8596,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -8683,7 +8683,7 @@
         "round": 4,
         "result": {
           "meta": {
-            "suite": "koidb-v0.1-bench",
+            "suite": "bananadb-v0.1-bench",
             "runtime": "node",
             "versions": {
               "node": "v26.14.0",
@@ -8729,7 +8729,7 @@
             },
             "caveats": [
               "Native baseline is a raw Map/array: no validation, reads return stored references, and updates replace records; it is not API-equivalent.",
-              "KoiDB uses the public API, including insert/update validation and boundary copies.",
+              "bananaDB uses the public API, including insert/update validation and boundary copies.",
               "LokiJS 1.5.12 uses in-memory collections with indices [\"id\"], clone:true, and disableMeta:true; reads and top-50 queries clone documents and projected fields exclude $loki.",
               "Point workloads exclude dataset construction; point, bulk-load, and serial-insert repetitions use separate fresh stores for the throughput and latency passes, both starting from the same initial dataset and replaying the same operations. Every timed repetition discards one warmup run; cold-start samples are fresh by design and have no warmup.",
               "The serial-insert workload inserts 50 records per batch and repeats that batch 50 times per timed run to exceed browser timer resolution; throughput is per insert.",
@@ -8829,7 +8829,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -9072,7 +9072,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -9315,7 +9315,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -9558,7 +9558,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -9801,7 +9801,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -10044,7 +10044,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -10217,7 +10217,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0.002258399999936955,
               "p50Ms": 0.0011669999994410318,
@@ -10247,7 +10247,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0.0024708500002816438,
               "p50Ms": 0.0011249999988649506,
@@ -10301,7 +10301,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 10000,
@@ -10397,7 +10397,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 100000,
@@ -10497,7 +10497,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -10599,7 +10599,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -10702,7 +10702,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -10801,7 +10801,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -10888,7 +10888,7 @@
         "round": 5,
         "result": {
           "meta": {
-            "suite": "koidb-v0.1-bench",
+            "suite": "bananadb-v0.1-bench",
             "runtime": "node",
             "versions": {
               "node": "v26.14.0",
@@ -10934,7 +10934,7 @@
             },
             "caveats": [
               "Native baseline is a raw Map/array: no validation, reads return stored references, and updates replace records; it is not API-equivalent.",
-              "KoiDB uses the public API, including insert/update validation and boundary copies.",
+              "bananaDB uses the public API, including insert/update validation and boundary copies.",
               "LokiJS 1.5.12 uses in-memory collections with indices [\"id\"], clone:true, and disableMeta:true; reads and top-50 queries clone documents and projected fields exclude $loki.",
               "Point workloads exclude dataset construction; point, bulk-load, and serial-insert repetitions use separate fresh stores for the throughput and latency passes, both starting from the same initial dataset and replaying the same operations. Every timed repetition discards one warmup run; cold-start samples are fresh by design and have no warmup.",
               "The serial-insert workload inserts 50 records per batch and repeats that batch 50 times per timed run to exceed browser timer resolution; throughput is per insert.",
@@ -11034,7 +11034,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -11277,7 +11277,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -11520,7 +11520,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -11763,7 +11763,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -12006,7 +12006,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -12249,7 +12249,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -12422,7 +12422,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0.00224820000003092,
               "p50Ms": 0.001209000000017113,
@@ -12452,7 +12452,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0.002018849999876693,
               "p50Ms": 0.0010419999998703133,
@@ -12506,7 +12506,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 10000,
@@ -12602,7 +12602,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 100000,
@@ -12702,7 +12702,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -12804,7 +12804,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -12907,7 +12907,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -13006,7 +13006,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -13103,7 +13103,7 @@
     ],
     "sizes": {
       "core": {
-        "implementation": "koi",
+        "implementation": "bananadb",
         "minifiedBytes": 9207,
         "gzipBytes": 2939
       },
@@ -13134,7 +13134,7 @@
     "aggregate": {
       "point": [
         {
-          "key": "100000|ycsb-a|koi",
+          "key": "100000|ycsb-a|bananadb",
           "metrics": {
             "throughput": {
               "median": 1290322.5806451612,
@@ -13338,7 +13338,7 @@
           }
         },
         {
-          "key": "100000|ycsb-b|koi",
+          "key": "100000|ycsb-b|bananadb",
           "metrics": {
             "throughput": {
               "median": 1652892.553298506,
@@ -13542,7 +13542,7 @@
           }
         },
         {
-          "key": "100000|ycsb-c|koi",
+          "key": "100000|ycsb-c|bananadb",
           "metrics": {
             "throughput": {
               "median": 1769911.524341229,
@@ -13746,7 +13746,7 @@
           }
         },
         {
-          "key": "10000|ycsb-a|koi",
+          "key": "10000|ycsb-a|bananadb",
           "metrics": {
             "throughput": {
               "median": 1895734.6057247082,
@@ -13950,7 +13950,7 @@
           }
         },
         {
-          "key": "10000|ycsb-b|koi",
+          "key": "10000|ycsb-b|bananadb",
           "metrics": {
             "throughput": {
               "median": 2547770.7057956336,
@@ -14154,7 +14154,7 @@
           }
         },
         {
-          "key": "10000|ycsb-c|koi",
+          "key": "10000|ycsb-c|bananadb",
           "metrics": {
             "throughput": {
               "median": 2404809.614642475,
@@ -14360,7 +14360,7 @@
       ],
       "coldStart": [
         {
-          "key": "100000|koi",
+          "key": "100000|bananadb",
           "metrics": {
             "meanMs": {
               "median": 0,
@@ -14480,7 +14480,7 @@
           }
         },
         {
-          "key": "10000|koi",
+          "key": "10000|bananadb",
           "metrics": {
             "meanMs": {
               "median": 0,
@@ -14602,7 +14602,7 @@
       ],
       "bulkLoad": [
         {
-          "key": "100000|koi",
+          "key": "100000|bananadb",
           "metrics": {
             "throughput": {
               "median": 2544529.2497371393,
@@ -14680,7 +14680,7 @@
           }
         },
         {
-          "key": "10000|koi",
+          "key": "10000|bananadb",
           "metrics": {
             "throughput": {
               "median": 3448275.7486713096,
@@ -14760,7 +14760,7 @@
       ],
       "serialInsert": [
         {
-          "key": "100000|koi",
+          "key": "100000|bananadb",
           "metrics": {
             "throughput": {
               "median": 2222222.2222222225,
@@ -14838,7 +14838,7 @@
           }
         },
         {
-          "key": "10000|koi",
+          "key": "10000|bananadb",
           "metrics": {
             "throughput": {
               "median": 2898550.6845757486,
@@ -14918,7 +14918,7 @@
       ],
       "orderBackfill": [
         {
-          "key": "100000|koi",
+          "key": "100000|bananadb",
           "metrics": {
             "elapsedMs": {
               "median": 150.89999914169312,
@@ -14996,7 +14996,7 @@
           }
         },
         {
-          "key": "10000|koi",
+          "key": "10000|bananadb",
           "metrics": {
             "elapsedMs": {
               "median": 11.099999904632568,
@@ -15148,7 +15148,7 @@
         "round": 1,
         "result": {
           "meta": {
-            "suite": "koidb-v0.1-bench",
+            "suite": "bananadb-v0.1-bench",
             "runtime": "browser",
             "versions": {
               "lokijs": "1.5.12"
@@ -15194,7 +15194,7 @@
             },
             "caveats": [
               "Native baseline is a raw Map/array: no validation, reads return stored references, and updates replace records; it is not API-equivalent.",
-              "KoiDB uses the public API, including insert/update validation and boundary copies.",
+              "bananaDB uses the public API, including insert/update validation and boundary copies.",
               "LokiJS 1.5.12 uses in-memory collections with indices [\"id\"], clone:true, and disableMeta:true; reads and top-50 queries clone documents and projected fields exclude $loki.",
               "Point workloads exclude dataset construction; point, bulk-load, and serial-insert repetitions use separate fresh stores for the throughput and latency passes, both starting from the same initial dataset and replaying the same operations. Every timed repetition discards one warmup run; cold-start samples are fresh by design and have no warmup.",
               "The serial-insert workload inserts 50 records per batch and repeats that batch 50 times per timed run to exceed browser timer resolution; throughput is per insert.",
@@ -15294,7 +15294,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -15537,7 +15537,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -15780,7 +15780,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -16023,7 +16023,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -16266,7 +16266,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -16509,7 +16509,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -16682,7 +16682,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0,
               "p50Ms": 0,
@@ -16712,7 +16712,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0,
               "p50Ms": 0,
@@ -16766,7 +16766,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 10000,
@@ -16862,7 +16862,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 100000,
@@ -16962,7 +16962,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -17064,7 +17064,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -17167,7 +17167,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -17266,7 +17266,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -17353,7 +17353,7 @@
         "round": 2,
         "result": {
           "meta": {
-            "suite": "koidb-v0.1-bench",
+            "suite": "bananadb-v0.1-bench",
             "runtime": "browser",
             "versions": {
               "lokijs": "1.5.12"
@@ -17399,7 +17399,7 @@
             },
             "caveats": [
               "Native baseline is a raw Map/array: no validation, reads return stored references, and updates replace records; it is not API-equivalent.",
-              "KoiDB uses the public API, including insert/update validation and boundary copies.",
+              "bananaDB uses the public API, including insert/update validation and boundary copies.",
               "LokiJS 1.5.12 uses in-memory collections with indices [\"id\"], clone:true, and disableMeta:true; reads and top-50 queries clone documents and projected fields exclude $loki.",
               "Point workloads exclude dataset construction; point, bulk-load, and serial-insert repetitions use separate fresh stores for the throughput and latency passes, both starting from the same initial dataset and replaying the same operations. Every timed repetition discards one warmup run; cold-start samples are fresh by design and have no warmup.",
               "The serial-insert workload inserts 50 records per batch and repeats that batch 50 times per timed run to exceed browser timer resolution; throughput is per insert.",
@@ -17499,7 +17499,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -17742,7 +17742,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -17985,7 +17985,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -18228,7 +18228,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -18471,7 +18471,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -18714,7 +18714,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -18887,7 +18887,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0.005000019073486328,
               "p50Ms": 0,
@@ -18917,7 +18917,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0,
               "p50Ms": 0,
@@ -18971,7 +18971,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 10000,
@@ -19067,7 +19067,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 100000,
@@ -19167,7 +19167,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -19269,7 +19269,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -19372,7 +19372,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -19471,7 +19471,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -19558,7 +19558,7 @@
         "round": 3,
         "result": {
           "meta": {
-            "suite": "koidb-v0.1-bench",
+            "suite": "bananadb-v0.1-bench",
             "runtime": "browser",
             "versions": {
               "lokijs": "1.5.12"
@@ -19604,7 +19604,7 @@
             },
             "caveats": [
               "Native baseline is a raw Map/array: no validation, reads return stored references, and updates replace records; it is not API-equivalent.",
-              "KoiDB uses the public API, including insert/update validation and boundary copies.",
+              "bananaDB uses the public API, including insert/update validation and boundary copies.",
               "LokiJS 1.5.12 uses in-memory collections with indices [\"id\"], clone:true, and disableMeta:true; reads and top-50 queries clone documents and projected fields exclude $loki.",
               "Point workloads exclude dataset construction; point, bulk-load, and serial-insert repetitions use separate fresh stores for the throughput and latency passes, both starting from the same initial dataset and replaying the same operations. Every timed repetition discards one warmup run; cold-start samples are fresh by design and have no warmup.",
               "The serial-insert workload inserts 50 records per batch and repeats that batch 50 times per timed run to exceed browser timer resolution; throughput is per insert.",
@@ -19704,7 +19704,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -19947,7 +19947,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -20190,7 +20190,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -20433,7 +20433,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -20676,7 +20676,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -20919,7 +20919,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -21092,7 +21092,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0,
               "p50Ms": 0,
@@ -21122,7 +21122,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0,
               "p50Ms": 0,
@@ -21176,7 +21176,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 10000,
@@ -21272,7 +21272,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 100000,
@@ -21372,7 +21372,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -21474,7 +21474,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -21577,7 +21577,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -21676,7 +21676,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -21763,7 +21763,7 @@
         "round": 4,
         "result": {
           "meta": {
-            "suite": "koidb-v0.1-bench",
+            "suite": "bananadb-v0.1-bench",
             "runtime": "browser",
             "versions": {
               "lokijs": "1.5.12"
@@ -21809,7 +21809,7 @@
             },
             "caveats": [
               "Native baseline is a raw Map/array: no validation, reads return stored references, and updates replace records; it is not API-equivalent.",
-              "KoiDB uses the public API, including insert/update validation and boundary copies.",
+              "bananaDB uses the public API, including insert/update validation and boundary copies.",
               "LokiJS 1.5.12 uses in-memory collections with indices [\"id\"], clone:true, and disableMeta:true; reads and top-50 queries clone documents and projected fields exclude $loki.",
               "Point workloads exclude dataset construction; point, bulk-load, and serial-insert repetitions use separate fresh stores for the throughput and latency passes, both starting from the same initial dataset and replaying the same operations. Every timed repetition discards one warmup run; cold-start samples are fresh by design and have no warmup.",
               "The serial-insert workload inserts 50 records per batch and repeats that batch 50 times per timed run to exceed browser timer resolution; throughput is per insert.",
@@ -21909,7 +21909,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -22152,7 +22152,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -22395,7 +22395,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -22638,7 +22638,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -22881,7 +22881,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -23124,7 +23124,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -23297,7 +23297,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0,
               "p50Ms": 0,
@@ -23327,7 +23327,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0.004999995231628418,
               "p50Ms": 0,
@@ -23381,7 +23381,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 10000,
@@ -23477,7 +23477,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 100000,
@@ -23577,7 +23577,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -23679,7 +23679,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -23782,7 +23782,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -23881,7 +23881,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -23968,7 +23968,7 @@
         "round": 5,
         "result": {
           "meta": {
-            "suite": "koidb-v0.1-bench",
+            "suite": "bananadb-v0.1-bench",
             "runtime": "browser",
             "versions": {
               "lokijs": "1.5.12"
@@ -24014,7 +24014,7 @@
             },
             "caveats": [
               "Native baseline is a raw Map/array: no validation, reads return stored references, and updates replace records; it is not API-equivalent.",
-              "KoiDB uses the public API, including insert/update validation and boundary copies.",
+              "bananaDB uses the public API, including insert/update validation and boundary copies.",
               "LokiJS 1.5.12 uses in-memory collections with indices [\"id\"], clone:true, and disableMeta:true; reads and top-50 queries clone documents and projected fields exclude $loki.",
               "Point workloads exclude dataset construction; point, bulk-load, and serial-insert repetitions use separate fresh stores for the throughput and latency passes, both starting from the same initial dataset and replaying the same operations. Every timed repetition discards one warmup run; cold-start samples are fresh by design and have no warmup.",
               "The serial-insert workload inserts 50 records per batch and repeats that batch 50 times per timed run to exceed browser timer resolution; throughput is per insert.",
@@ -24114,7 +24114,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -24357,7 +24357,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -24600,7 +24600,7 @@
             {
               "scale": 10000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 30000,
@@ -24843,7 +24843,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-a",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -25086,7 +25086,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-b",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -25329,7 +25329,7 @@
             {
               "scale": 100000,
               "workload": "ycsb-c",
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "operations": 15000,
@@ -25502,7 +25502,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0.004999995231628418,
               "p50Ms": 0,
@@ -25532,7 +25532,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "samples": 20,
               "meanMs": 0.004999995231628418,
               "p50Ms": 0,
@@ -25586,7 +25586,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 10000,
@@ -25682,7 +25682,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "runs": [
                 {
                   "rows": 100000,
@@ -25782,7 +25782,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -25884,7 +25884,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "inserts": 50,
               "batches": 50,
               "runs": [
@@ -25987,7 +25987,7 @@
             },
             {
               "scale": 10000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
@@ -26086,7 +26086,7 @@
             },
             {
               "scale": 100000,
-              "implementation": "koi",
+              "implementation": "bananadb",
               "rounds": 5,
               "runs": [
                 {
