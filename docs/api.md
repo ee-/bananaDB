@@ -90,6 +90,20 @@ The `Query<T>` interface is exported for annotating reusable queries and `Range<
 - `query.limit(n)` keeps at most a non-negative safe integer count after filtering and ordering.
 - `query.exec()` reads current collection state and returns fresh record copies. Queries can be reused and derived.
 
+### Keyset pagination (`after`)
+
+- `query.after(value, key)` continues an ordered query with the rows that sort after the row at `(value, key)`. It requires a preceding `orderBy` and throws otherwise; `value` must be a scalar and `key` the record's key.
+- Ascending continues with a greater sort value, or an equal value with a greater key. Descending continues with a smaller sort value, or an equal value with a greater key, so ties stay key ascending like `exec()`.
+- `after` composes with `where`, `range`, and `limit`; the limit applies after the cursor. `count()` and `exists()` honour it.
+- Paging a static dataset with `limit` and the last row's value and key returns every matching row exactly once in `exec()` order. The cursor row need not still exist.
+- With a range on the ordered field, the collection index is binary-searched to the cursor; other shapes scan, filter, and sort.
+
+```js
+const page = orders.orderBy("amount", "asc").limit(2);
+const first = page.exec();
+const next = page.after(first.at(-1).amount, first.at(-1).id).exec();
+```
+
 ### Counting and existence (`count`, `exists`)
 
 - `query.count()` returns how many records `exec()` would return for the same query, including `where`, `range`, `orderBy`, and `limit`. It allocates no record copies and does not sort, so ordering has no effect on the result.
