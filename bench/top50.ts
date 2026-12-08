@@ -67,6 +67,7 @@ interface RoundReport {
   readonly multipleSubscribers: LoopResult;
   readonly randomWrites: LoopResult;
   readonly randomWriteDeliveries: number;
+  readonly randomWriteRebuilds: number;
   readonly matchRates: ReadonlyArray<{ readonly rate: number; readonly result: LoopResult }>;
   readonly unorderedLimitEarlyStop: {
     readonly iterations: number;
@@ -243,6 +244,9 @@ const randomWrites = summarizeScenario(rounds, (round) => round.randomWrites);
 const randomWriteDeliveriesMedian = median(
   rounds.map((round) => round.randomWriteDeliveries),
 );
+const randomWriteRebuildsMedian = median(
+  rounds.map((round) => round.randomWriteRebuilds),
+);
 const matchRates = [25, 50, 75].map((rate) => ({
   rate,
   summary: summarizeScenario(
@@ -315,6 +319,7 @@ const summary = {
     multipleSubscribers,
     randomWrites,
     randomWriteDeliveriesMedian,
+    randomWriteRebuildsMedian,
     matchRates,
     unorderedLimitEarlyStop,
   },
@@ -426,16 +431,16 @@ const markdown: string[] = [
   "",
   "## Random-target write trace (middle/head splices)",
   "",
-  "| Round | p50 ms | p99 ms | writes/s | deliveries |",
-  "| ---: | ---: | ---: | ---: | ---: |",
+  "| Round | p50 ms | p99 ms | writes/s | deliveries | rebuilds |",
+  "| ---: | ---: | ---: | ---: | ---: | ---: |",
   ...randomWrites.perRound.map((entry) => {
     const round = rounds.find((candidate) => candidate.round === entry.round)!;
-    return `| ${entry.round} | ${formatMs(entry.p50Ms)} | ${formatMs(entry.p99Ms)} | ${Math.round(entry.throughputPerSec)} | ${round.randomWriteDeliveries} |`;
+    return `| ${entry.round} | ${formatMs(entry.p50Ms)} | ${formatMs(entry.p99Ms)} | ${Math.round(entry.throughputPerSec)} | ${round.randomWriteDeliveries} | ${round.randomWriteRebuilds} |`;
   }),
   "",
   `- Pooled p50: **${formatMs(randomWrites.aggregateP50Ms)} ms**; pooled p99: **${formatMs(randomWrites.aggregateP99Ms)} ms**`,
   `- Per-round p99 median: ${formatMs(randomWrites.medianP99Ms)} ms (min ${formatMs(randomWrites.minP99Ms)}, max ${formatMs(randomWrites.maxP99Ms)})`,
-  `- Median throughput: ${Math.round(randomWrites.medianThroughputPerSec)} writes/s; median timed deliveries: ${randomWriteDeliveriesMedian}`,
+  `- Median throughput: ${Math.round(randomWrites.medianThroughputPerSec)} writes/s; median timed deliveries: ${randomWriteDeliveriesMedian}; median cache rebuilds: ${randomWriteRebuildsMedian}`,
   "- This trace updates a random row to an arbitrary 0–999 amount, so the shared sorted array splices at arbitrary middle/head positions. The spec gate above instead updates current top rows near the index tail and is kept unchanged.",
   "",
   "## Memory, cold start, size",
