@@ -9,6 +9,29 @@ This document specifies the synchronous in-memory API exported from `@ee-/banana
 | `createDb(): Database` | Creates an independent database. Collection names are unique within one database; separate databases are isolated. |
 | `db.version` | Monotonic count of data-changing commits. No-op writes and aborted batches do not increment it. |
 | `db.createCollection<T>(name)` | Creates a named collection. `name` must be a non-empty string. A duplicate name in the same database throws. |
+| `db.collection<T>(name)` | Returns a handle to an existing collection. An unknown name throws. |
+
+## Snapshots
+
+`db.snapshot()` returns the versioned plain-data state of every collection as a boundary copy; mutating the result never changes the database. It contains only strings, finite numbers, booleans, `null`, arrays, and plain objects, so it survives `JSON.stringify`/`JSON.parse`, `structuredClone`, and `postMessage`.
+
+```ts
+{
+  format: "koidb-snapshot",
+  formatVersion: 1,
+  collections: [
+    { name: "orders", records: [{ id: "a", amount: 1 }, { id: 2, amount: 7 }] }
+  ]
+}
+```
+
+`db.importSnapshot(snapshot)` restores snapshot data into a database with no collections. It validates the whole input before installing anything: the format name and version, collection names, plain-data shape, and every record with the same rules as `insert`, including key type and duplicate-key checks. A failure throws and leaves the database empty.
+
+- Collection and record order are preserved. String and numeric keys stay distinct.
+- `formatVersion` greater than the supported version throws `Snapshot format version N is newer than supported version 1`. Unknown format names and malformed snapshots also throw.
+- Import is initialization, not a commit: `db.version` stays `0`, and no commit event or subscription delivery runs.
+- `importSnapshot` is not allowed inside `db.batch`.
+- Index declarations are derived data and are not serialized. Call `collection.createIndex(fields)` again after import when needed; a duplicate declaration is a no-op.
 
 ## Records, keys, and boundary copies
 

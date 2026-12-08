@@ -19,6 +19,7 @@ import {
 } from "./subscription.js";
 import { consumeThenable, isThenable } from "./thenable.js";
 import { TransactionImpl } from "./transaction.js";
+import { readSnapshot, SNAPSHOT_FORMAT, SNAPSHOT_FORMAT_VERSION } from "./snapshot.js";
 import type {
   Collection,
   CollectionDelta,
@@ -27,10 +28,13 @@ import type {
   Database,
   Key,
   Row,
+  Snapshot,
+  SnapshotCollection,
   Transaction,
   TransactionCollection,
 } from "./types.js";
 import {
+  copyRecord,
   duplicateKeyError,
   snapshotPatch,
   snapshotRecord,
@@ -126,6 +130,35 @@ export class DatabaseImpl implements Database, QuerySubscriptionHost {
     }
     this.#collections.set(name, new Map());
     return new CollectionImpl<T>(this, name);
+  }
+
+  collection<T extends CollectionRecord<T>>(name: string): Collection<T> {
+    this.assertCollection(name);
+    return new CollectionImpl<T>(this, name);
+  }
+
+  snapshot(): Snapshot {
+    const collections: SnapshotCollection[] = [];
+    for (const [name, rows] of this.#collections) {
+      const records: Row[] = [];
+      for (const row of rows.values()) records.push(copyRecord(row));
+      collections.push({ name, records });
+    }
+    return {
+      format: SNAPSHOT_FORMAT,
+      formatVersion: SNAPSHOT_FORMAT_VERSION,
+      collections,
+    };
+  }
+
+  importSnapshot(snapshot: Snapshot): void {
+    this.#assertNotBatch("importSnapshot");
+    if (this.#collections.size > 0) {
+      throw new Error("importSnapshot requires an empty database");
+    }
+    // Validation and cloning finish before the only write below, so a rejected
+    // snapshot leaves the database untouched.
+    this.#collections = readSnapshot(snapshot);
   }
 
   createIndex(name: string, fields: readonly string[]): void {
