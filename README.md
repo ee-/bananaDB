@@ -49,7 +49,11 @@ Same dataset and verified top-50 output across all rows (RxDB is async with sche
 
 ## Use with React
 
+`@ee-/bananadb/react` exports `useLiveQuery` as an optional entry. React is a peer dependency, so the core entry stays React-free.
+
 ```ts
+import { useLiveQuery } from "@ee-/bananadb/react";
+
 // Define once (or memoize) so the subscription stays stable across renders
 const top3Query = players.where({}).orderBy("score", "desc").limit(3);
 
@@ -59,39 +63,9 @@ function Leaderboard() {
 }
 ```
 
-The hook is a thin `useSyncExternalStore` wrapper over `query.exec()` and `query.subscribe()`:
+The hook is a thin `useSyncExternalStore` wrapper: the first render reads `query.exec()`, each subscription delivery replaces the snapshot and re-renders, and unmounting unsubscribes. Its snapshot is a stable reference between data changes, and it supports server rendering.
 
-<details>
-<summary>Show the hook</summary>
-
-```ts
-import { useMemo, useSyncExternalStore } from "react";
-import type { Query } from "@ee-/bananadb";
-
-function useLiveQuery<T>(query: Query<T>): T[] {
-  const store = useMemo(() => {
-    let snapshot = query.exec();
-    return {
-      getSnapshot: () => snapshot,
-      subscribe: (onChange: () => void) => {
-        let initial = true;
-        return query.subscribe((rows) => {
-          snapshot = rows;
-          if (initial) {
-            initial = false;
-            return;
-          }
-          onChange();
-        });
-      },
-    };
-  }, [query]);
-
-  return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-}
-```
-
-</details>
+Queries also work directly as Svelte stores: `query.subscribe` already satisfies Svelte's store contract, so `$query` updates when the result changes.
 
 ## Keep data across restarts
 
