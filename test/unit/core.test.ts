@@ -175,20 +175,46 @@ test("accepts null-prototype records and scalar values", () => {
 
 test("copies insert input and get output", () => {
   const rows = createDb().createCollection<Row>("rows");
-  const input = { id: "copy", status: "open" };
+  const input = { id: "copy", status: "open", rank: 1 };
   rows.insert(input);
 
   input.status = "closed";
   const mutated: Record<string, unknown> = input;
   mutated.extra = "leaked";
-  assert.deepEqual(rows.get("copy"), { id: "copy", status: "open" });
+  assert.deepEqual(rows.get("copy"), { id: "copy", status: "open", rank: 1 });
 
   const first = rows.get("copy")!;
+  assert.deepEqual(Object.keys(first), ["id", "status", "rank"]);
   first.status = "changed";
   first.extra = "leaked";
   const second = rows.get("copy")!;
-  assert.deepEqual(second, { id: "copy", status: "open" });
+  assert.deepEqual(Object.keys(second), ["id", "status", "rank"]);
+  assert.deepEqual(second, { id: "copy", status: "open", rank: 1 });
   assert.notEqual(first, second);
+});
+
+test("delivers independent record copies to subscribers", () => {
+  const rows = createDb().createCollection<Row>("rows");
+  rows.insert({ id: "a", status: "open", rank: 1 });
+  const seen: Row[][] = [];
+
+  const unsubscribe = rows.where({}).subscribe((result) => {
+    seen.push(result);
+    result[0]!.status = "mutated";
+  });
+
+  assert.deepEqual(Object.keys(seen[0]![0]!), ["id", "status", "rank"]);
+  assert.deepEqual(rows.get("a"), { id: "a", status: "open", rank: 1 });
+
+  rows.insert({ id: "b", status: "open", rank: 2 });
+  assert.equal(seen.length, 2);
+  assert.notEqual(seen[0]![0], seen[1]![0]);
+  assert.deepEqual(
+    rows.where({}).exec().map((row) => row.status),
+    ["open", "open"],
+  );
+
+  unsubscribe();
 });
 
 test("insert is visible only after a successful write", () => {
