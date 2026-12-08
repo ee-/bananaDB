@@ -1,5 +1,5 @@
 import type { RowMap } from "./internal.js";
-import type { Key, Row } from "./types.js";
+import type { Key, Row, Snapshot } from "./types.js";
 import {
   duplicateKeyError,
   isPlainRecord,
@@ -8,6 +8,23 @@ import {
 
 export const SNAPSHOT_FORMAT = "bananadb-snapshot";
 export const SNAPSHOT_FORMAT_VERSION = 1;
+
+// Compile-time guard: the constant and the public literal cannot drift.
+const format: Snapshot["format"] = SNAPSHOT_FORMAT;
+
+const SNAPSHOT_KEYS = ["format", "formatVersion", "collections"] as const;
+const SNAPSHOT_COLLECTION_KEYS = ["name", "records"] as const;
+
+function assertKnownFields(
+  record: Record<string, unknown>,
+  allowed: readonly string[],
+  label: string,
+): void {
+  for (const key of Reflect.ownKeys(record)) {
+    if (typeof key !== "string") invalid(`unknown ${label} field (symbol)`);
+    else if (!allowed.includes(key)) invalid(`unknown ${label} field "${key}"`);
+  }
+}
 
 function invalid(message: string): never {
   throw new Error(`Invalid snapshot: ${message}`);
@@ -20,6 +37,7 @@ function invalid(message: string): never {
  */
 export function readSnapshot(value: unknown): Map<string, RowMap> {
   if (!isPlainRecord(value)) invalid("expected a plain object");
+  assertKnownFields(value, SNAPSHOT_KEYS, "snapshot");
   if (value.format !== SNAPSHOT_FORMAT) {
     invalid(`expected format "${SNAPSHOT_FORMAT}"`);
   }
@@ -45,6 +63,7 @@ export function readSnapshot(value: unknown): Map<string, RowMap> {
     if (!isPlainRecord(entry)) {
       invalid("each collection must be a plain object");
     }
+    assertKnownFields(entry, SNAPSHOT_COLLECTION_KEYS, "collection");
     const name = entry.name;
     if (typeof name !== "string" || name.length === 0) {
       invalid("collection name must be a non-empty string");
